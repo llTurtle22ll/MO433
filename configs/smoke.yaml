@@ -1,0 +1,35 @@
+# CPU smoke test of the full pipeline on a tiny synthetic dataset (minutes, no GPU).
+# It checks that every stage runs end to end; its numbers mean nothing.
+base: stl10.yaml
+dataset:
+  name: fake
+  n_fake: 1000
+  resolution: 64
+  n_unlabeled: 512
+students:
+  S: {width: 8}
+  L: {width: 16}
+seeds:
+  S: [0, 1]
+  L: [0]
+train:
+  epochs: 2
+  batch_size: 64
+  warmup_epochs: 1
+  num_workers: 0
+  aug_backend: lightly
+  ckpt_every: 1
+eval:
+  batch_size: 128
+  linear_C_grid: [0.1, 1.0]
+  rbf_C_grid: [1.0, 10.0]
+  rbf_gamma_grid: [scale]
+  cv_folds: 3
+  tsne_points: 300
+  latency_batch: 32
+  latency_warmup: 2
+  latency_iters: 3
+paths:
+  runs: runs/smoke
+  features: features/smoke
+  results: results/smoke
