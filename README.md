@@ -167,9 +167,15 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 ## O que falta fazer (pelo aluno)
 
 1. Conferir os resultados em `results/stl10/` (veja "Hardware e orçamento usados").
-2. Conferir a estimativa de `teacher.pretrain_gpu_hours` em `configs/stl10.yaml`
-   (3 098 GPU-horas, extrapolada da Tabela 8 de Caron et al. (2021) para as 800 épocas do
-   checkpoint liberado; a derivação está no comentário da config) e citá-la no relatório.
+2. Citar no relatório o custo de pré-treino do professor (`teacher.pretrain_gpu_hours`).
+   Fontes: o checkpoint liberado foi treinado por **800 épocas** em 2 nós × 8 GPUs, com
+   2×224² + 10×96² recortes (`args.txt` oficial e Seção 4.2 de Caron et al., 2021). A
+   Tabela 8 do artigo dá 72,6 h de relógio para 300 épocas nessa configuração (0,242 h/época),
+   ou seja, 800 × 0,242 × 16 ≈ **3 098 GPU-horas** (valor usado). O README oficial dá 2,6 dias
+   para 300 épocas em 16 GPUs, ou seja, ≈ 2 662 GPU-horas. Intervalo: 2 662–3 098. O artigo
+   não informa o modelo da GPU de treino. Em qualquer ponto do intervalo, o pré-treino é
+   ~10⁴ vezes o custo de um treino de C (0,37–0,46 GPU-h), então a conclusão
+   "com o pré-treino" não depende da escolha.
 3. Escrever o relatório (carta, 11 pt, capa com disciplina, nome, RA e data; ver regras
    do curso). **Pelas regras da disciplina, IA generativa não pode ser usada para redigir
    o relatório, exceto para revisar o texto.** O uso de IA no código deve ser declarado

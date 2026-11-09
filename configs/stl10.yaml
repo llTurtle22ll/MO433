@@ -28,8 +28,12 @@ teacher:
   # https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/args.txt).
   # Caron et al. (2021), Table 8, same setting on two 8-GPU machines: 24.2 h
   # wall-clock for 100 epochs, 72.6 h for 300 (0.242 h/epoch). Extrapolated:
-  # 800 x 0.242 h = 193.6 h x 16 GPUs = 3097.6 GPU-hours. The paper does not
-  # name the training GPU (only V100 for throughput), so this is an estimate.
+  # 800 x 0.242 h = 193.6 h x 16 GPUs = 3097.6 GPU-hours. The 800 epochs are
+  # also stated in the paper ("DINO [is] trained for 800 epochs", Sec. 4.2).
+  # Cross-check: the official README gives 2.6 days on 16 GPUs for 300 epochs
+  # (0.208 h/epoch), i.e. 2662 GPU-hours for 800. Range 2662-3098; the paper's
+  # Table 8 value is used. The training GPU is not named in the paper (V100 is
+  # only cited for throughput), so these are GPU-hours of an unspecified GPU.
   pretrain_gpu_hours: 3098
   pretrain_data: "ImageNet-1k train (1.28M images, labels unused)"
 

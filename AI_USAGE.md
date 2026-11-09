@@ -47,4 +47,6 @@ pela ferramenta. **Revise-as, assuma-as ou altere-as e registre aqui o que mudou
 | 2026-11-09 | `configs/stl10.yaml` | `teacher.pretrain_gpu_hours: 3098`, estimativa: 800 épocas (`args.txt` oficial do checkpoint) × 0,242 h/época (Tabela 8 de Caron et al., 2021, 2×224²+10×96², 16 GPUs) × 16 GPUs | sim (Claude Code; valor a conferir pelo aluno) |
 | 2026-11-09 | `configs/stl10.yaml` (`train.lr`) | 1e-3 → 4e-3, escolhido por `mo433.sweep` (grade 5e-4…8e-3, mesma para B e C; melhor média e ótimo de B) | sim (Claude Code) |
 | 2026-11-09 | etapas 1–5 do `run_all.sh` (`make_subsets`, `sanity D`, `throughput`, `sweep`, treinos) | executadas pela ferramenta na GPU local; os números são gerados pelo código | sim (Claude Code) |
+| 2026-11-10 | `configs/stl10.yaml`, `README.md` | custo do professor conferido: 800 épocas confirmadas também no artigo (Seç. 4.2); comparação com o README oficial (2,6 dias / 300 ép. / 16 GPUs → 2 662 GPU-h); intervalo 2 662–3 098 documentado, valor 3 098 mantido | sim (Claude Code) |
+| 2026-11-10 | experimento EuroSAT (`configs/eurosat.yaml`) | `run_all.sh` completo executado pela ferramenta na GPU local (mesmo lr 4e-3 do STL-10, sem nova varredura) | sim (Claude Code) |
 | 2026-11-09 | `README.md`, `CLAUDE.md` | hardware, throughput medido, espelho do STL-10, estado atual | sim (Claude Code) |
