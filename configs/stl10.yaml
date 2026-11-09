@@ -21,9 +21,16 @@ teacher:
   name: vit_small_patch16_224.dino   # timm tag, public DINO checkpoint (Caron et al., 2021)
   resolution: 224
   amp: true                          # fp16 autocast under no_grad
-  # Published pretraining cost of the checkpoint, used by `mo433.analyze`.
-  # Fill in from the DINO paper / official repo before writing the cost analysis.
-  pretrain_gpu_hours: null
+  # Pretraining cost of the checkpoint, used by `mo433.analyze`. Derivation:
+  # the released ViT-S/16 checkpoint (dino_deitsmall16_pretrain, = timm's
+  # vit_small_patch16_224.dino) was trained for 800 epochs on 2 nodes x 8 GPUs
+  # with 2x224^2 + 10x96^2 multi-crop (official args.txt:
+  # https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/args.txt).
+  # Caron et al. (2021), Table 8, same setting on two 8-GPU machines: 24.2 h
+  # wall-clock for 100 epochs, 72.6 h for 300 (0.242 h/epoch). Extrapolated:
+  # 800 x 0.242 h = 193.6 h x 16 GPUs = 3097.6 GPU-hours. The paper does not
+  # name the training GPU (only V100 for throughput), so this is an estimate.
+  pretrain_gpu_hours: 3098
   pretrain_data: "ImageNet-1k train (1.28M images, labels unused)"
 
 seeds:                      # Section 3.9: 3 seeds small, 2 seeds large
@@ -33,7 +40,7 @@ seeds:                      # Section 3.9: 3 seeds small, 2 seeds large
 train:                      # identical for rows B and C ("same budget")
   epochs: 100
   batch_size: 256
-  lr: 1.0e-3
+  lr: 4.0e-3                # chosen by `mo433.sweep` (same grid for B and C, 20 ep): results/stl10/sweep/
   weight_decay: 0.05
   warmup_epochs: 10
   min_lr_ratio: 0.01

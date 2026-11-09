@@ -69,49 +69,36 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
 | Linha B | VICReg (lightly), expander 3×2048, λ=25, μ=25, ν=1. As duas vistas passam juntas pelo backbone |
 | Linha C | projetor Linear→BN1d→GELU→Linear(384), perda 1 − cosseno |
 | Aluno | convnet residual própria: stem 3×3/s2 + 3×3/s1, 4 estágios × 2 blocos básicos, larguras (w,2w,4w,8w), GAP, último BN de cada bloco zerado. **S: w=24 → 1,58 M params, 192-d, 0,38 GFLOPs; L: w=48 → 6,31 M, 384-d, 1,50 GFLOPs** |
-| Otimização (B = C) | AdamW, lr 1e-3, wd 0,05 (sem wd em BN/bias), warmup 10 ép. + cosseno até 1 % do lr, batch 256, 100 épocas, AMP fp16, channels_last |
+| Otimização (B = C) | AdamW, lr 4e-3 (varredura 2026-11-09; era 1e-3), wd 0,05 (sem wd em BN/bias), warmup 10 ép. + cosseno até 1 % do lr, batch 256, 100 épocas, AMP fp16, channels_last |
 | Augmentação | parâmetros do `VICRegViewTransform` do lightly (sigmas do blur (0,2; 2,0)). Backend `gpu` (kornia, padrão) ou `lightly` (CPU) |
 | Sementes | S: 0, 1, 2; L: 0, 1 |
 
-## Estado atual
+## Estado atual (2026-11-09)
 
-* Código completo em `src/mo433/` (veja README → "Reprodução"). Commit `e6d00ea` na branch
-  `projeto-pipeline` (sem merge na `main` e sem push).
-* **Verificado:** smoke test completo na CPU (`bash run_all.sh configs/smoke.yaml`, dados
-  sintéticos + professor DINO real). A retomada de treino interrompido funciona. A
-  augmentação kornia é estatisticamente equivalente à do lightly. A leitura por memmap do
-  `unlabeled_X.bin` do STL-10 foi conferida contra o leitor do torchvision.
-* **Não verificado:** execução com o STL-10 real. O servidor `ai.stanford.edu` recusou
-  conexão a partir do sandbox da máquina original. Se falhar, baixe `stl10_binary.tar.gz`
-  manualmente e extraia em `data/stl10_binary/`.
-* **Nenhum experimento real foi rodado; não existem resultados para o relatório.**
+* Máquina atual: RTX 5070 Ti Laptop 12 GB, Ryzen 9 9955HX3D, 30 GB RAM, EndeavourOS;
+  venv `.venv` (Python 3.13, torch 2.15.0+cu132). STL-10 em `data/stl10_binary/`, baixado de
+  `cs.stanford.edu` (o `ai.stanford.edu` recusa conexão).
+* Feito: `make_subsets`; `sanity D` passou (k-NN 98,5 %, NMI 0,90); `throughput` (4,7 h
+  estimadas para os 20 treinos, então 20 000 imagens e 100 épocas foram mantidos); varredura
+  de lr (5e-4…8e-3, escolhido 4e-3); `teacher.pretrain_gpu_hours = 3098` (estimativa, ver
+  comentário na config).
+* Bugs corrigidos: `TrainStream` (yield dentro de `no_grad` desligava o autograd com o backend
+  gpu) e parsing de `5e-4` no YAML. Detalhes em `AI_USAGE.md`.
+* Estudo completo disparado: `SKIP_THROUGHPUT=1 bash run_all.sh configs/stl10.yaml`, log em
+  `results/stl10/run_all.log`. Se for interrompido, rode de novo: o script é retomável.
+* Nada commitado ainda (o usuário pede os commits).
 
 ## Próximos passos
 
-1. Instalar: `uv venv --python 3.13 .venv && source .venv/bin/activate && uv pip install -e .`
-   (no Colab: `pip install -q -e .`).
-2. Na GPU: `python -m mo433.make_subsets --config configs/stl10.yaml`, depois
-   `python -m mo433.sanity --config configs/stl10.yaml --encoder D`. O professor precisa
-   passar: k-NN bem acima do acaso, std do embedding não colapsado, NMI > 0,1.
-3. `python -m mo433.throughput --config configs/stl10.yaml` para fixar `dataset.n_unlabeled`
-   e `train.epochs`, de modo que os 20 treinos (10 principais + 10 da ablação) caibam no
-   orçamento. Se não couber, reduza nesta ordem: imagens, depois épocas, depois resolução.
-   Nunca reduza as sementes.
-4. Opcional: `python -m mo433.sweep --config configs/stl10.yaml --param train.lr --values 5e-4 1e-3 2e-3 --epochs 20`
-   (mesma grade para B e C; o lr escolhido deve ser o mesmo nas duas linhas).
-5. `bash run_all.sh configs/stl10.yaml` (idempotente e retomável). Para persistir no Colab,
-   use `--set paths.runs=/content/drive/...`.
-6. Preencher `teacher.pretrain_gpu_hours` em `configs/stl10.yaml` com o custo publicado no
-   artigo do DINO (Caron et al., 2021). Não foi preenchido porque o valor não foi confirmado.
-7. Registrar o hardware usado. Atualizar `AI_USAGE.md` com as alterações feitas.
-8. O aluno escreve o relatório (veja as regras acima).
+1. Conferir `results/stl10/tables.md`, `figures/` e o log do checador de colapso de B.
+2. Conferir a estimativa de GPU-horas do DINO e citá-la.
+3. Opcional: segundo dataset (`configs/eurosat.yaml`).
+4. O aluno escreve o relatório (veja as regras acima).
 
 ## Ambiente da máquina original
 
-Arch Linux, i7-9750H (12 threads), 15 GB RAM, GTX 1050 Max-Q **3 GB sem driver NVIDIA**
-(abaixo dos 8–12 GB pedidos; recomenda-se Colab/Kaggle). Python 3.14 no sistema; o venv
-usa Python 3.13 via `uv` (torch 2.15 CPU, timm 1.0.31, lightly 1.6, kornia 0.9,
-scikit-learn 1.9).
+Arch Linux, i7-9750H, 15 GB RAM, GTX 1050 Max-Q 3 GB sem driver NVIDIA (só serviu para o
+smoke test na CPU).
 
 ## Detalhes de implementação que vale lembrar
 

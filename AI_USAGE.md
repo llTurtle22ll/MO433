@@ -8,7 +8,8 @@ redação do relatório (exceto para revisar o texto).
 
 ## Ferramenta
 
-* Claude Code (Anthropic), modelo Claude Opus 5.5, em 2026-11-05.
+* Claude Code (Anthropic), modelo Claude Opus 5.5, em 2026-11-05/06 (código inicial) e
+  2026-11-09 (execução na GPU, correções de bugs e documentação; ver registro abaixo).
 
 ## O que foi gerado com apoio de IA
 
@@ -32,11 +33,18 @@ pela ferramenta. **Revise-as, assuma-as ou altere-as e registre aqui o que mudou
 
 ## O que NÃO foi feito com IA
 
-* Os experimentos na GPU, os números e as figuras finais (gerados ao rodar o código).
+* Os números e as figuras são gerados pelo código, não escritos pela ferramenta. A
+  ferramenta disparou as execuções (veja o registro abaixo).
 * O relatório.
 
 ## Registro de alterações feitas pelo aluno
 
 | Data | Arquivo / etapa | Alteração | Com apoio de IA? |
 |---|---|---|---|
-| | | | |
+| 2026-11-09 | ambiente | venv (Python 3.13, torch 2.15.0+cu132) na RTX 5070 Ti Laptop; STL-10 baixado de `cs.stanford.edu` (o `ai.stanford.edu` recusa conexão), md5 conferido | sim (Claude Code) |
+| 2026-11-09 | `src/mo433/data.py` (`TrainStream.__iter__`) | **bug corrigido:** o `yield` estava dentro de `with torch.no_grad()`, o que desligava o autograd no passo de treino com `aug_backend: gpu` (erro "element 0 of tensors does not require grad"). As vistas passam a ser geradas sob `no_grad` e entregues fora dele. O smoke test (backend `lightly`) não cobria esse caminho | sim (Claude Code) |
+| 2026-11-09 | `src/mo433/config.py`, `sweep.py` | **bug corrigido:** `yaml.safe_load("5e-4")` devolve string (YAML 1.1), o que quebrava `--set train.lr=5e-4` e a varredura. Novo loader que lê notação científica como float; as configs existentes são lidas de forma idêntica | sim (Claude Code) |
+| 2026-11-09 | `configs/stl10.yaml` | `teacher.pretrain_gpu_hours: 3098`, estimativa: 800 épocas (`args.txt` oficial do checkpoint) × 0,242 h/época (Tabela 8 de Caron et al., 2021, 2×224²+10×96², 16 GPUs) × 16 GPUs | sim (Claude Code; valor a conferir pelo aluno) |
+| 2026-11-09 | `configs/stl10.yaml` (`train.lr`) | 1e-3 → 4e-3, escolhido por `mo433.sweep` (grade 5e-4…8e-3, mesma para B e C; melhor média e ótimo de B) | sim (Claude Code) |
+| 2026-11-09 | etapas 1–5 do `run_all.sh` (`make_subsets`, `sanity D`, `throughput`, `sweep`, treinos) | executadas pela ferramenta na GPU local; os números são gerados pelo código | sim (Claude Code) |
+| 2026-11-09 | `README.md`, `CLAUDE.md` | hardware, throughput medido, espelho do STL-10, estado atual | sim (Claude Code) |

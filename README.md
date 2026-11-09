@@ -64,10 +64,16 @@ continuam do último checkpoint (`train.ckpt_every`), o que permite reiniciar a 
 Para persistir entre sessões, aponte `paths.*` e `dataset.root` para o Google Drive com
 `--set`, p.ex. `--set paths.runs=/content/drive/MyDrive/mo433/runs`.
 
-**Download do STL-10:** o `torchvision` baixa de `http://ai.stanford.edu/~acoates/stl10/`.
-Se o servidor estiver fora do ar, baixe `stl10_binary.tar.gz` por outro meio e extraia em
-`data/stl10_binary/` (os arquivos `train_X.bin`, `test_X.bin`, `unlabeled_X.bin` etc.);
-o download é pulado quando os arquivos já existem.
+**Download do STL-10:** o `torchvision` baixa de `http://ai.stanford.edu/~acoates/stl10/`,
+que em 2026-11 recusa conexões. O mesmo arquivo está em `cs.stanford.edu` (md5 conferido):
+
+```bash
+mkdir -p data && cd data
+curl -L -O https://cs.stanford.edu/~acoates/stl10/stl10_binary.tar.gz
+echo "91f7769df0f17e558f3565bffb0c7dfb  stl10_binary.tar.gz" | md5sum -c && tar xzf stl10_binary.tar.gz
+```
+
+O download do `torchvision` é pulado quando os arquivos de `data/stl10_binary/` já existem.
 
 ## Reprodução
 
@@ -106,7 +112,7 @@ Qualquer entrada da config pode ser sobrescrita com `--set chave=valor`
 
 | Requisito da especificação | Implementação |
 |---|---|
-| Mesmo aluno, init e orçamento em B e C (3.4) | `train.py` único: mesma semente → mesma init; mesmas épocas, passos, batch, AdamW (lr 1e-3, wd 0.05, warmup 10 + cosseno), AMP |
+| Mesmo aluno, init e orçamento em B e C (3.4) | `train.py` único: mesma semente → mesma init; mesmas épocas, passos, batch, AdamW (lr 4e-3, escolhido pela varredura, wd 0.05, warmup 10 + cosseno), AMP |
 | Mesma augmentação em C (3.1) | B e C usam o mesmo `VICRegViewTransform` (2 vistas em B, 1 em C); professor e aluno veem **a mesma vista** (redimensionada a 224 px para o professor) |
 | Transform de avaliação determinístico (3.1) | `data.eval_transform`: resize + center crop + normalize, para todo encoder |
 | Mesmos subconjuntos rotulados (3.1) | gerados uma vez com o código da especificação, lidos de `label_subsets.pkl` |
@@ -134,12 +140,36 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 `train.aug_backend: gpu` (padrão) aplica a mesma augmentação na GPU via kornia, e
 `aug_backend: lightly` usa os transforms do lightly na CPU.
 
+## Hardware e orçamento usados
+
+* GPU: NVIDIA GeForce RTX 5070 Ti Laptop (12 GB, driver 610.57), CPU AMD Ryzen 9 9955HX3D
+  (16 núcleos / 32 threads), 30 GB RAM, EndeavourOS (Linux 7.1). Python 3.13, torch 2.15.0+cu132.
+* Throughput medido (`results/stl10/throughput.json`, batch 256, AMP): loader GPU/kornia
+  12 270 img/s (lightly/CPU 3 540); forward do professor a 224 px 1 851 img/s; passo B
+  3 277 (S) / 1 624 (L) img/s; passo C 1 570 (S) / 1 263 (L) img/s; pico de memória ≤ 2,8 GB.
+* Varredura de lr (`results/stl10/sweep/sweep_train.lr.csv`; aluno S, semente 0, 20 épocas,
+  CV k-NN 5-fold no split de treino, mesma grade para B e C):
+
+  | lr | B | C | média |
+  |---|---|---|---|
+  | 5e-4 | 0,433 | 0,609 | 0,521 |
+  | 1e-3 | 0,465 | 0,679 | 0,572 |
+  | 2e-3 | 0,509 | 0,733 | 0,621 |
+  | **4e-3** | **0,529** | 0,751 | **0,640** |
+  | 8e-3 | 0,439 | 0,776 | 0,608 |
+
+  4e-3 é o melhor valor compartilhado e o ótimo de B (C ainda melhora em 8e-3), por isso
+  `train.lr` passou de 1e-3 para 4e-3 nas duas linhas. A varredura usa 20 épocas, enquanto
+  os treinos usam 100, então o ótimo pode mudar.
+* Estimativa para os 20 treinos com 20 000 imagens e 100 épocas: 4,7 h. Cabe no orçamento
+  ("poucos GPU-dias"), então `dataset.n_unlabeled` e `train.epochs` ficaram nos padrões.
+
 ## O que falta fazer (pelo aluno)
 
-1. Rodar `bash run_all.sh configs/stl10.yaml` numa GPU e registrar o hardware usado.
-2. Preencher `teacher.pretrain_gpu_hours` em `configs/stl10.yaml` com o custo de
-   pré-treino publicado no artigo do DINO (Caron et al., 2021). Sem isso, a tabela
-   "worth it" mostra só o custo sem o pré-treino.
+1. Conferir os resultados em `results/stl10/` (veja "Hardware e orçamento usados").
+2. Conferir a estimativa de `teacher.pretrain_gpu_hours` em `configs/stl10.yaml`
+   (3 098 GPU-horas, extrapolada da Tabela 8 de Caron et al. (2021) para as 800 épocas do
+   checkpoint liberado; a derivação está no comentário da config) e citá-la no relatório.
 3. Escrever o relatório (carta, 11 pt, capa com disciplina, nome, RA e data; ver regras
    do curso). **Pelas regras da disciplina, IA generativa não pode ser usada para redigir
    o relatório, exceto para revisar o texto.** O uso de IA no código deve ser declarado
