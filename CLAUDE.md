@@ -84,13 +84,17 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
   comentário na config).
 * Bugs corrigidos: `TrainStream` (yield dentro de `no_grad` desligava o autograd com o backend
   gpu) e parsing de `5e-4` no YAML. Detalhes em `AI_USAGE.md`.
-* Estudo completo disparado: `SKIP_THROUGHPUT=1 bash run_all.sh configs/stl10.yaml`, log em
-  `results/stl10/run_all.log`. Se for interrompido, rode de novo: o script é retomável.
-* Nada commitado ainda (o usuário pede os commits).
+* **Estudo completo concluído** (`SKIP_THROUGHPUT=1 bash run_all.sh configs/stl10.yaml`, log em
+  `results/stl10/run_all.log`): 20 treinos, 5,21 GPU-horas medidas, todos os B passaram
+  no checador de colapso. Resultados em `results/stl10/tables.md` e `figures/`.
+  Resumo (SVM linear, 100 % rótulos): B-S 0,727, C-S 0,886, B-L 0,761, C-L 0,921, D 0,987.
+  Gap C−B conclusivo (≈ +0,14…+0,22) em todos os tamanhos, frações e sondas; na
+  ablação, o gap é um pouco maior com 50 % dos dados.
+* Commits feitos na `projeto-pipeline` (o usuário autorizou commits; **nunca dar push**).
 
 ## Próximos passos
 
-1. Conferir `results/stl10/tables.md`, `figures/` e o log do checador de colapso de B.
+1. Analisar `results/stl10/tables.md` e `figures/` (seção "Analyze" da especificação).
 2. Conferir a estimativa de GPU-horas do DINO e citá-la.
 3. Opcional: segundo dataset (`configs/eurosat.yaml`).
 4. O aluno escreve o relatório (veja as regras acima).

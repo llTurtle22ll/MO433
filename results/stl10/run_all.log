@@ -1,0 +1,2461 @@
+== 1. data cache + labeled subsets (generated once)
+train (5000, 96, 96, 3) test (8000, 96, 96, 3) unlabeled subset (20000, 96, 96, 3)
+train class counts: [500, 500, 500, 500, 500, 500, 500, 500, 500, 500]
+results/stl10/label_subsets.pkl exists; not regenerating (use --overwrite to force)
+== 2. teacher sanity check (k-NN, embedding std, k-means NMI) — must pass
+
+=== sanity: D ===
+k-NN acc 100% labels: 0.9849  1% labels: 0.9159  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0461 (x sqrt(d) = 0.904; 1 = isotropic, ~0 = collapsed)
+effective rank: 127.8 / 384
+k-means NMI: 0.9029  ARI: 0.8815
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+== 4. trainings: main comparison (rows B and C), then the ablation
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s0: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 21.9092 feat_std 0.0355 (1/sqrt(d)=0.0722) lr 4.05e-04 8.2s
+  ep   2/100 loss 21.3848 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 8.05e-04 7.9s
+  ep   3/100 loss 21.2027 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.21e-03 7.9s
+  ep   4/100 loss 21.0566 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.61e-03 8.0s
+  ep   5/100 loss 20.9554 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 2.01e-03 8.0s
+  ep   6/100 loss 20.8634 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 2.41e-03 8.0s
+  ep   7/100 loss 20.7638 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.81e-03 8.0s
+  ep   8/100 loss 20.6934 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.21e-03 8.0s
+  ep   9/100 loss 20.6158 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.61e-03 8.0s
+  ep  10/100 loss 20.5203 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 4.00e-03 8.0s
+  ep  11/100 loss 20.4137 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 4.00e-03 8.1s
+  ep  12/100 loss 20.3342 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 4.00e-03 8.1s
+  ep  13/100 loss 20.2392 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.99e-03 8.0s
+  ep  14/100 loss 20.1613 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.98e-03 8.0s
+  ep  15/100 loss 20.0840 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.97e-03 8.0s
+  ep  16/100 loss 20.0227 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.96e-03 8.0s
+  ep  17/100 loss 19.9312 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.94e-03 8.0s
+  ep  18/100 loss 19.8632 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.92e-03 8.0s
+  ep  19/100 loss 19.8296 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.90e-03 8.0s
+  ep  20/100 loss 19.7674 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 3.88e-03 8.0s
+  ep  21/100 loss 19.7071 feat_std 0.0399 (1/sqrt(d)=0.0722) lr 3.86e-03 8.0s
+  ep  22/100 loss 19.6816 feat_std 0.0398 (1/sqrt(d)=0.0722) lr 3.83e-03 7.9s
+  ep  23/100 loss 19.6348 feat_std 0.0401 (1/sqrt(d)=0.0722) lr 3.80e-03 8.0s
+  ep  24/100 loss 19.5957 feat_std 0.0403 (1/sqrt(d)=0.0722) lr 3.77e-03 8.0s
+  ep  25/100 loss 19.5408 feat_std 0.0406 (1/sqrt(d)=0.0722) lr 3.73e-03 7.9s
+  ep  26/100 loss 19.5203 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 3.70e-03 7.9s
+  ep  27/100 loss 19.4779 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 3.66e-03 7.9s
+  ep  28/100 loss 19.4446 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 3.62e-03 8.0s
+  ep  29/100 loss 19.4154 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.58e-03 8.0s
+  ep  30/100 loss 19.3741 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.54e-03 8.0s
+  ep  31/100 loss 19.3829 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 3.49e-03 7.9s
+  ep  32/100 loss 19.3066 feat_std 0.0419 (1/sqrt(d)=0.0722) lr 3.44e-03 7.9s
+  ep  33/100 loss 19.2998 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 3.40e-03 7.9s
+  ep  34/100 loss 19.2582 feat_std 0.0421 (1/sqrt(d)=0.0722) lr 3.34e-03 7.9s
+  ep  35/100 loss 19.2225 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 3.29e-03 7.9s
+  ep  36/100 loss 19.1883 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 3.24e-03 8.0s
+  ep  37/100 loss 19.1675 feat_std 0.0427 (1/sqrt(d)=0.0722) lr 3.18e-03 7.9s
+  ep  38/100 loss 19.1372 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 3.13e-03 7.9s
+  ep  39/100 loss 19.1194 feat_std 0.0429 (1/sqrt(d)=0.0722) lr 3.07e-03 7.9s
+  ep  40/100 loss 19.1110 feat_std 0.0431 (1/sqrt(d)=0.0722) lr 3.01e-03 7.9s
+  ep  41/100 loss 19.0927 feat_std 0.0431 (1/sqrt(d)=0.0722) lr 2.95e-03 8.0s
+  ep  42/100 loss 19.0240 feat_std 0.0432 (1/sqrt(d)=0.0722) lr 2.89e-03 7.9s
+  ep  43/100 loss 19.0114 feat_std 0.0431 (1/sqrt(d)=0.0722) lr 2.83e-03 7.9s
+  ep  44/100 loss 18.9849 feat_std 0.0432 (1/sqrt(d)=0.0722) lr 2.76e-03 7.9s
+  ep  45/100 loss 18.9472 feat_std 0.0432 (1/sqrt(d)=0.0722) lr 2.70e-03 7.9s
+  ep  46/100 loss 18.9289 feat_std 0.0433 (1/sqrt(d)=0.0722) lr 2.63e-03 7.9s
+  ep  47/100 loss 18.9493 feat_std 0.0435 (1/sqrt(d)=0.0722) lr 2.57e-03 8.0s
+  ep  48/100 loss 18.8923 feat_std 0.0437 (1/sqrt(d)=0.0722) lr 2.50e-03 7.9s
+  ep  49/100 loss 18.8561 feat_std 0.0438 (1/sqrt(d)=0.0722) lr 2.43e-03 7.9s
+  ep  50/100 loss 18.8233 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.36e-03 7.9s
+  ep  51/100 loss 18.7806 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.30e-03 7.9s
+  ep  52/100 loss 18.7939 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.23e-03 7.9s
+  ep  53/100 loss 18.7656 feat_std 0.0443 (1/sqrt(d)=0.0722) lr 2.16e-03 7.9s
+  ep  54/100 loss 18.7576 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 2.09e-03 7.9s
+  ep  55/100 loss 18.7487 feat_std 0.0444 (1/sqrt(d)=0.0722) lr 2.02e-03 7.9s
+  ep  56/100 loss 18.7126 feat_std 0.0444 (1/sqrt(d)=0.0722) lr 1.95e-03 7.9s
+  ep  57/100 loss 18.6949 feat_std 0.0443 (1/sqrt(d)=0.0722) lr 1.88e-03 7.9s
+  ep  58/100 loss 18.6551 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 1.81e-03 7.9s
+  ep  59/100 loss 18.6603 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 1.74e-03 7.9s
+  ep  60/100 loss 18.6263 feat_std 0.0446 (1/sqrt(d)=0.0722) lr 1.68e-03 8.0s
+  ep  61/100 loss 18.5927 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.61e-03 8.0s
+  ep  62/100 loss 18.5785 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.54e-03 7.9s
+  ep  63/100 loss 18.5502 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.47e-03 7.9s
+  ep  64/100 loss 18.5451 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.41e-03 7.9s
+  ep  65/100 loss 18.5007 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.34e-03 7.9s
+  ep  66/100 loss 18.4985 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.28e-03 7.9s
+  ep  67/100 loss 18.4672 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.21e-03 7.9s
+  ep  68/100 loss 18.4532 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.15e-03 7.9s
+  ep  69/100 loss 18.3753 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 1.09e-03 7.9s
+  ep  70/100 loss 18.3933 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 1.03e-03 7.9s
+  ep  71/100 loss 18.3978 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 9.71e-04 7.9s
+  ep  72/100 loss 18.3549 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 9.13e-04 7.9s
+  ep  73/100 loss 18.3177 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 8.56e-04 7.9s
+  ep  74/100 loss 18.3257 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 8.01e-04 7.9s
+  ep  75/100 loss 18.2943 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 7.47e-04 7.9s
+  ep  76/100 loss 18.2474 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 6.95e-04 7.9s
+  ep  77/100 loss 18.2680 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 6.45e-04 7.9s
+  ep  78/100 loss 18.2430 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 5.96e-04 7.9s
+  ep  79/100 loss 18.2212 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.49e-04 7.9s
+  ep  80/100 loss 18.2023 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.03e-04 7.9s
+  ep  81/100 loss 18.1922 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.60e-04 7.9s
+  ep  82/100 loss 18.2128 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.18e-04 7.9s
+  ep  83/100 loss 18.1619 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 3.79e-04 7.9s
+  ep  84/100 loss 18.1411 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 3.41e-04 7.9s
+  ep  85/100 loss 18.1177 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 3.05e-04 7.9s
+  ep  86/100 loss 18.1203 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.72e-04 7.9s
+  ep  87/100 loss 18.1408 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.40e-04 7.9s
+  ep  88/100 loss 18.1213 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.11e-04 7.9s
+  ep  89/100 loss 18.1035 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.84e-04 7.9s
+  ep  90/100 loss 18.0987 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.59e-04 8.0s
+  ep  91/100 loss 18.1090 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.37e-04 7.9s
+  ep  92/100 loss 18.0822 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.17e-04 7.9s
+  ep  93/100 loss 18.0379 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 9.88e-05 7.9s
+  ep  94/100 loss 18.0565 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 8.33e-05 7.9s
+  ep  95/100 loss 18.0714 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 7.01e-05 7.9s
+  ep  96/100 loss 18.0890 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.93e-05 7.9s
+  ep  97/100 loss 18.0881 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.08e-05 7.9s
+  ep  98/100 loss 18.0476 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.48e-05 7.9s
+  ep  99/100 loss 18.0363 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.12e-05 7.9s
+  ep 100/100 loss 18.0534 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.00e-05 7.9s
+[done] B-S-s0: 13.2 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s0: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.6706 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.05e-04 14.1s
+  ep   2/100 loss 0.5331 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 8.05e-04 13.8s
+  ep   3/100 loss 0.5010 feat_std 0.0348 (1/sqrt(d)=0.0722) lr 1.21e-03 13.7s
+  ep   4/100 loss 0.4734 feat_std 0.0333 (1/sqrt(d)=0.0722) lr 1.61e-03 13.7s
+  ep   5/100 loss 0.4519 feat_std 0.0326 (1/sqrt(d)=0.0722) lr 2.01e-03 13.7s
+  ep   6/100 loss 0.4320 feat_std 0.0325 (1/sqrt(d)=0.0722) lr 2.41e-03 13.7s
+  ep   7/100 loss 0.4142 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 2.81e-03 13.8s
+  ep   8/100 loss 0.4004 feat_std 0.0338 (1/sqrt(d)=0.0722) lr 3.21e-03 14.2s
+  ep   9/100 loss 0.3864 feat_std 0.0346 (1/sqrt(d)=0.0722) lr 3.61e-03 13.7s
+  ep  10/100 loss 0.3741 feat_std 0.0355 (1/sqrt(d)=0.0722) lr 4.00e-03 13.7s
+  ep  11/100 loss 0.3628 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 4.00e-03 13.7s
+  ep  12/100 loss 0.3524 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 4.00e-03 13.7s
+  ep  13/100 loss 0.3416 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.99e-03 13.7s
+  ep  14/100 loss 0.3338 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.98e-03 13.7s
+  ep  15/100 loss 0.3253 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.97e-03 13.7s
+  ep  16/100 loss 0.3205 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.96e-03 13.8s
+  ep  17/100 loss 0.3132 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.94e-03 13.8s
+  ep  18/100 loss 0.3071 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.92e-03 13.8s
+  ep  19/100 loss 0.3014 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.90e-03 13.8s
+  ep  20/100 loss 0.2969 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.88e-03 13.8s
+  ep  21/100 loss 0.2926 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.86e-03 13.7s
+  ep  22/100 loss 0.2877 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.83e-03 13.7s
+  ep  23/100 loss 0.2830 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.80e-03 14.0s
+  ep  24/100 loss 0.2800 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.77e-03 13.7s
+  ep  25/100 loss 0.2763 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.73e-03 13.7s
+  ep  26/100 loss 0.2728 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.70e-03 13.7s
+  ep  27/100 loss 0.2694 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.66e-03 13.7s
+  ep  28/100 loss 0.2667 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.62e-03 13.7s
+  ep  29/100 loss 0.2630 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.58e-03 13.7s
+  ep  30/100 loss 0.2600 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.54e-03 13.7s
+  ep  31/100 loss 0.2572 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.49e-03 13.7s
+  ep  32/100 loss 0.2559 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.44e-03 13.6s
+  ep  33/100 loss 0.2530 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.40e-03 13.7s
+  ep  34/100 loss 0.2511 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.34e-03 13.7s
+  ep  35/100 loss 0.2476 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.29e-03 13.7s
+  ep  36/100 loss 0.2458 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.24e-03 13.6s
+  ep  37/100 loss 0.2434 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.18e-03 13.6s
+  ep  38/100 loss 0.2409 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.13e-03 13.6s
+  ep  39/100 loss 0.2388 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.07e-03 13.7s
+  ep  40/100 loss 0.2381 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.01e-03 13.7s
+  ep  41/100 loss 0.2356 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.95e-03 13.7s
+  ep  42/100 loss 0.2341 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.89e-03 13.6s
+  ep  43/100 loss 0.2323 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.83e-03 13.6s
+  ep  44/100 loss 0.2310 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.76e-03 13.6s
+  ep  45/100 loss 0.2277 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.70e-03 13.7s
+  ep  46/100 loss 0.2282 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.63e-03 13.6s
+  ep  47/100 loss 0.2261 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.57e-03 13.6s
+  ep  48/100 loss 0.2237 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.50e-03 13.6s
+  ep  49/100 loss 0.2230 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 2.43e-03 13.7s
+  ep  50/100 loss 0.2222 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 2.36e-03 13.6s
+  ep  51/100 loss 0.2197 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.30e-03 13.4s
+  ep  52/100 loss 0.2180 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.23e-03 13.4s
+  ep  53/100 loss 0.2168 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.16e-03 13.4s
+  ep  54/100 loss 0.2166 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.09e-03 13.4s
+  ep  55/100 loss 0.2153 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.02e-03 13.3s
+  ep  56/100 loss 0.2132 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.95e-03 13.4s
+  ep  57/100 loss 0.2120 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.88e-03 13.4s
+  ep  58/100 loss 0.2110 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.81e-03 13.4s
+  ep  59/100 loss 0.2098 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.74e-03 13.4s
+  ep  60/100 loss 0.2089 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 1.68e-03 13.4s
+  ep  61/100 loss 0.2067 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.61e-03 13.4s
+  ep  62/100 loss 0.2061 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 1.54e-03 13.4s
+  ep  63/100 loss 0.2052 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.47e-03 13.4s
+  ep  64/100 loss 0.2033 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.41e-03 13.4s
+  ep  65/100 loss 0.2038 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.34e-03 13.4s
+  ep  66/100 loss 0.2016 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.28e-03 13.4s
+  ep  67/100 loss 0.2005 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.21e-03 13.4s
+  ep  68/100 loss 0.2000 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.15e-03 13.4s
+  ep  69/100 loss 0.1996 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.09e-03 13.4s
+  ep  70/100 loss 0.1981 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 1.03e-03 13.4s
+  ep  71/100 loss 0.1974 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 9.71e-04 13.6s
+  ep  72/100 loss 0.1962 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 9.13e-04 13.5s
+  ep  73/100 loss 0.1951 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 8.56e-04 13.5s
+  ep  74/100 loss 0.1945 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 8.01e-04 13.5s
+  ep  75/100 loss 0.1928 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 7.47e-04 13.5s
+  ep  76/100 loss 0.1923 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.95e-04 13.5s
+  ep  77/100 loss 0.1913 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.45e-04 13.5s
+  ep  78/100 loss 0.1904 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 5.96e-04 13.5s
+  ep  79/100 loss 0.1904 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 5.49e-04 13.5s
+  ep  80/100 loss 0.1896 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 5.03e-04 13.4s
+  ep  81/100 loss 0.1886 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.60e-04 13.5s
+  ep  82/100 loss 0.1880 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.18e-04 13.5s
+  ep  83/100 loss 0.1881 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.79e-04 13.4s
+  ep  84/100 loss 0.1866 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.41e-04 13.5s
+  ep  85/100 loss 0.1863 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.05e-04 13.4s
+  ep  86/100 loss 0.1859 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 2.72e-04 13.4s
+  ep  87/100 loss 0.1850 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 2.40e-04 13.4s
+  ep  88/100 loss 0.1853 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 2.11e-04 13.5s
+  ep  89/100 loss 0.1845 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.84e-04 13.5s
+  ep  90/100 loss 0.1838 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.59e-04 13.4s
+  ep  91/100 loss 0.1841 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.37e-04 13.4s
+  ep  92/100 loss 0.1828 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.17e-04 13.4s
+  ep  93/100 loss 0.1832 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 9.88e-05 13.4s
+  ep  94/100 loss 0.1829 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 8.33e-05 13.4s
+  ep  95/100 loss 0.1825 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 7.01e-05 13.4s
+  ep  96/100 loss 0.1827 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.93e-05 13.4s
+  ep  97/100 loss 0.1823 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.08e-05 13.4s
+  ep  98/100 loss 0.1817 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.48e-05 13.5s
+  ep  99/100 loss 0.1824 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.12e-05 13.5s
+  ep 100/100 loss 0.1824 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.00e-05 13.4s
+[done] C-S-s0: 22.6 min (teacher forward 16.4 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s1: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 21.9428 feat_std 0.0353 (1/sqrt(d)=0.0722) lr 4.05e-04 8.1s
+  ep   2/100 loss 21.3709 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 8.05e-04 7.8s
+  ep   3/100 loss 21.1897 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 1.21e-03 7.8s
+  ep   4/100 loss 21.0435 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 1.61e-03 7.8s
+  ep   5/100 loss 20.9236 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 2.01e-03 7.8s
+  ep   6/100 loss 20.8246 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.41e-03 7.8s
+  ep   7/100 loss 20.7501 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.81e-03 7.8s
+  ep   8/100 loss 20.6645 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.21e-03 7.8s
+  ep   9/100 loss 20.5818 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.61e-03 7.8s
+  ep  10/100 loss 20.5269 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 4.00e-03 7.8s
+  ep  11/100 loss 20.4433 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.00e-03 7.8s
+  ep  12/100 loss 20.3004 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 4.00e-03 7.8s
+  ep  13/100 loss 20.2143 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.99e-03 7.8s
+  ep  14/100 loss 20.1016 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.98e-03 7.8s
+  ep  15/100 loss 20.0503 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.97e-03 7.8s
+  ep  16/100 loss 19.9624 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.96e-03 7.8s
+  ep  17/100 loss 19.9190 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.94e-03 7.8s
+  ep  18/100 loss 19.8447 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.92e-03 7.8s
+  ep  19/100 loss 19.7818 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.90e-03 7.8s
+  ep  20/100 loss 19.7453 feat_std 0.0397 (1/sqrt(d)=0.0722) lr 3.88e-03 7.8s
+  ep  21/100 loss 19.6931 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 3.86e-03 7.8s
+  ep  22/100 loss 19.6426 feat_std 0.0403 (1/sqrt(d)=0.0722) lr 3.83e-03 7.8s
+  ep  23/100 loss 19.6165 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 3.80e-03 7.8s
+  ep  24/100 loss 19.5682 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 3.77e-03 7.8s
+  ep  25/100 loss 19.5182 feat_std 0.0403 (1/sqrt(d)=0.0722) lr 3.73e-03 7.8s
+  ep  26/100 loss 19.4718 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 3.70e-03 7.8s
+  ep  27/100 loss 19.4599 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 3.66e-03 7.8s
+  ep  28/100 loss 19.3970 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 3.62e-03 7.8s
+  ep  29/100 loss 19.3888 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 3.58e-03 7.8s
+  ep  30/100 loss 19.3383 feat_std 0.0417 (1/sqrt(d)=0.0722) lr 3.54e-03 7.8s
+  ep  31/100 loss 19.3315 feat_std 0.0417 (1/sqrt(d)=0.0722) lr 3.49e-03 7.8s
+  ep  32/100 loss 19.2718 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 3.44e-03 7.8s
+  ep  33/100 loss 19.2397 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 3.40e-03 7.8s
+  ep  34/100 loss 19.2510 feat_std 0.0423 (1/sqrt(d)=0.0722) lr 3.34e-03 7.8s
+  ep  35/100 loss 19.1739 feat_std 0.0424 (1/sqrt(d)=0.0722) lr 3.29e-03 7.8s
+  ep  36/100 loss 19.1691 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 3.24e-03 7.8s
+  ep  37/100 loss 19.1349 feat_std 0.0428 (1/sqrt(d)=0.0722) lr 3.18e-03 7.8s
+  ep  38/100 loss 19.1289 feat_std 0.0429 (1/sqrt(d)=0.0722) lr 3.13e-03 7.8s
+  ep  39/100 loss 19.1103 feat_std 0.0429 (1/sqrt(d)=0.0722) lr 3.07e-03 7.8s
+  ep  40/100 loss 19.0809 feat_std 0.0429 (1/sqrt(d)=0.0722) lr 3.01e-03 7.8s
+  ep  41/100 loss 19.0532 feat_std 0.0430 (1/sqrt(d)=0.0722) lr 2.95e-03 7.8s
+  ep  42/100 loss 19.0168 feat_std 0.0431 (1/sqrt(d)=0.0722) lr 2.89e-03 7.8s
+  ep  43/100 loss 18.9907 feat_std 0.0434 (1/sqrt(d)=0.0722) lr 2.83e-03 7.8s
+  ep  44/100 loss 18.9689 feat_std 0.0434 (1/sqrt(d)=0.0722) lr 2.76e-03 7.8s
+  ep  45/100 loss 18.9406 feat_std 0.0435 (1/sqrt(d)=0.0722) lr 2.70e-03 7.8s
+  ep  46/100 loss 18.9160 feat_std 0.0435 (1/sqrt(d)=0.0722) lr 2.63e-03 7.8s
+  ep  47/100 loss 18.9102 feat_std 0.0438 (1/sqrt(d)=0.0722) lr 2.57e-03 7.8s
+  ep  48/100 loss 18.8717 feat_std 0.0441 (1/sqrt(d)=0.0722) lr 2.50e-03 7.8s
+  ep  49/100 loss 18.8646 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.43e-03 7.8s
+  ep  50/100 loss 18.8091 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.36e-03 7.8s
+  ep  51/100 loss 18.8276 feat_std 0.0442 (1/sqrt(d)=0.0722) lr 2.30e-03 7.9s
+  ep  52/100 loss 18.7713 feat_std 0.0442 (1/sqrt(d)=0.0722) lr 2.23e-03 7.8s
+  ep  53/100 loss 18.7607 feat_std 0.0444 (1/sqrt(d)=0.0722) lr 2.16e-03 7.8s
+  ep  54/100 loss 18.7365 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 2.09e-03 7.8s
+  ep  55/100 loss 18.7367 feat_std 0.0446 (1/sqrt(d)=0.0722) lr 2.02e-03 7.8s
+  ep  56/100 loss 18.6938 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.95e-03 7.8s
+  ep  57/100 loss 18.6689 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.88e-03 7.8s
+  ep  58/100 loss 18.6571 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.81e-03 7.8s
+  ep  59/100 loss 18.6060 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.74e-03 7.9s
+  ep  60/100 loss 18.6008 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.68e-03 7.8s
+  ep  61/100 loss 18.5529 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.61e-03 7.8s
+  ep  62/100 loss 18.5626 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 1.54e-03 7.8s
+  ep  63/100 loss 18.5479 feat_std 0.0450 (1/sqrt(d)=0.0722) lr 1.47e-03 7.8s
+  ep  64/100 loss 18.5164 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 1.41e-03 7.8s
+  ep  65/100 loss 18.4910 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 1.34e-03 7.8s
+  ep  66/100 loss 18.4580 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 1.28e-03 7.8s
+  ep  67/100 loss 18.4151 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 1.21e-03 7.8s
+  ep  68/100 loss 18.4144 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 1.15e-03 7.8s
+  ep  69/100 loss 18.4092 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 1.09e-03 7.8s
+  ep  70/100 loss 18.4088 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 1.03e-03 7.8s
+  ep  71/100 loss 18.3838 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 9.71e-04 7.8s
+  ep  72/100 loss 18.3351 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 9.13e-04 7.8s
+  ep  73/100 loss 18.3314 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 8.56e-04 7.8s
+  ep  74/100 loss 18.2823 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 8.01e-04 7.8s
+  ep  75/100 loss 18.2866 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 7.47e-04 7.8s
+  ep  76/100 loss 18.2736 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 6.95e-04 7.8s
+  ep  77/100 loss 18.2111 feat_std 0.0456 (1/sqrt(d)=0.0722) lr 6.45e-04 7.8s
+  ep  78/100 loss 18.2297 feat_std 0.0457 (1/sqrt(d)=0.0722) lr 5.96e-04 7.9s
+  ep  79/100 loss 18.2098 feat_std 0.0457 (1/sqrt(d)=0.0722) lr 5.49e-04 7.8s
+  ep  80/100 loss 18.1799 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 5.03e-04 7.8s
+  ep  81/100 loss 18.2111 feat_std 0.0457 (1/sqrt(d)=0.0722) lr 4.60e-04 7.8s
+  ep  82/100 loss 18.1453 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 4.18e-04 7.8s
+  ep  83/100 loss 18.1435 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 3.79e-04 7.8s
+  ep  84/100 loss 18.1270 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 3.41e-04 7.8s
+  ep  85/100 loss 18.1188 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 3.05e-04 7.8s
+  ep  86/100 loss 18.1115 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 2.72e-04 7.8s
+  ep  87/100 loss 18.1386 feat_std 0.0457 (1/sqrt(d)=0.0722) lr 2.40e-04 7.8s
+  ep  88/100 loss 18.0864 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 2.11e-04 7.8s
+  ep  89/100 loss 18.0953 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 1.84e-04 7.8s
+  ep  90/100 loss 18.0747 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 1.59e-04 7.8s
+  ep  91/100 loss 18.0684 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 1.37e-04 7.9s
+  ep  92/100 loss 18.0264 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 1.17e-04 7.8s
+  ep  93/100 loss 18.0607 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 9.88e-05 7.8s
+  ep  94/100 loss 18.0255 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 8.33e-05 7.8s
+  ep  95/100 loss 18.0374 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 7.01e-05 7.8s
+  ep  96/100 loss 18.0383 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 5.93e-05 7.8s
+  ep  97/100 loss 18.0247 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 5.08e-05 7.8s
+  ep  98/100 loss 18.0391 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 4.48e-05 7.8s
+  ep  99/100 loss 18.0479 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 4.12e-05 7.8s
+  ep 100/100 loss 18.0050 feat_std 0.0458 (1/sqrt(d)=0.0722) lr 4.00e-05 7.8s
+[done] B-S-s1: 13.0 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s1: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.6678 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.05e-04 13.7s
+  ep   2/100 loss 0.5320 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 8.05e-04 13.4s
+  ep   3/100 loss 0.4997 feat_std 0.0346 (1/sqrt(d)=0.0722) lr 1.21e-03 13.4s
+  ep   4/100 loss 0.4748 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 1.61e-03 13.4s
+  ep   5/100 loss 0.4530 feat_std 0.0321 (1/sqrt(d)=0.0722) lr 2.01e-03 13.4s
+  ep   6/100 loss 0.4329 feat_std 0.0321 (1/sqrt(d)=0.0722) lr 2.41e-03 13.4s
+  ep   7/100 loss 0.4147 feat_std 0.0324 (1/sqrt(d)=0.0722) lr 2.81e-03 13.4s
+  ep   8/100 loss 0.3985 feat_std 0.0333 (1/sqrt(d)=0.0722) lr 3.21e-03 13.4s
+  ep   9/100 loss 0.3857 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 3.61e-03 13.5s
+  ep  10/100 loss 0.3746 feat_std 0.0352 (1/sqrt(d)=0.0722) lr 4.00e-03 13.5s
+  ep  11/100 loss 0.3634 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.00e-03 13.4s
+  ep  12/100 loss 0.3534 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 4.00e-03 13.5s
+  ep  13/100 loss 0.3435 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.99e-03 13.5s
+  ep  14/100 loss 0.3352 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.98e-03 13.4s
+  ep  15/100 loss 0.3278 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.97e-03 13.5s
+  ep  16/100 loss 0.3206 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.96e-03 13.5s
+  ep  17/100 loss 0.3151 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.94e-03 13.5s
+  ep  18/100 loss 0.3099 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.92e-03 13.5s
+  ep  19/100 loss 0.3039 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.90e-03 13.5s
+  ep  20/100 loss 0.2991 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.88e-03 13.5s
+  ep  21/100 loss 0.2952 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.86e-03 13.5s
+  ep  22/100 loss 0.2885 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.83e-03 13.5s
+  ep  23/100 loss 0.2853 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.80e-03 13.5s
+  ep  24/100 loss 0.2812 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.77e-03 13.4s
+  ep  25/100 loss 0.2782 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.73e-03 13.4s
+  ep  26/100 loss 0.2726 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.70e-03 13.4s
+  ep  27/100 loss 0.2704 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.66e-03 13.5s
+  ep  28/100 loss 0.2678 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.62e-03 13.5s
+  ep  29/100 loss 0.2654 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.58e-03 13.5s
+  ep  30/100 loss 0.2611 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.54e-03 13.5s
+  ep  31/100 loss 0.2588 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.49e-03 13.5s
+  ep  32/100 loss 0.2555 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.44e-03 13.5s
+  ep  33/100 loss 0.2530 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.40e-03 13.5s
+  ep  34/100 loss 0.2513 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.34e-03 13.5s
+  ep  35/100 loss 0.2484 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.29e-03 13.4s
+  ep  36/100 loss 0.2460 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.24e-03 13.5s
+  ep  37/100 loss 0.2441 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.18e-03 13.5s
+  ep  38/100 loss 0.2427 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.13e-03 13.5s
+  ep  39/100 loss 0.2405 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.07e-03 13.4s
+  ep  40/100 loss 0.2389 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.01e-03 13.5s
+  ep  41/100 loss 0.2365 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.95e-03 13.5s
+  ep  42/100 loss 0.2349 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.89e-03 13.5s
+  ep  43/100 loss 0.2335 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.83e-03 13.5s
+  ep  44/100 loss 0.2310 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.76e-03 13.5s
+  ep  45/100 loss 0.2306 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.70e-03 13.4s
+  ep  46/100 loss 0.2281 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 2.63e-03 13.5s
+  ep  47/100 loss 0.2267 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.57e-03 13.5s
+  ep  48/100 loss 0.2255 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.50e-03 13.5s
+  ep  49/100 loss 0.2240 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.43e-03 13.5s
+  ep  50/100 loss 0.2209 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.36e-03 13.5s
+  ep  51/100 loss 0.2201 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.30e-03 13.4s
+  ep  52/100 loss 0.2187 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.23e-03 13.5s
+  ep  53/100 loss 0.2179 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.16e-03 13.5s
+  ep  54/100 loss 0.2166 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.09e-03 13.4s
+  ep  55/100 loss 0.2159 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.02e-03 13.4s
+  ep  56/100 loss 0.2138 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.95e-03 13.4s
+  ep  57/100 loss 0.2124 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.88e-03 13.4s
+  ep  58/100 loss 0.2107 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.81e-03 13.4s
+  ep  59/100 loss 0.2108 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.74e-03 13.4s
+  ep  60/100 loss 0.2092 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.68e-03 13.4s
+  ep  61/100 loss 0.2083 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.61e-03 13.4s
+  ep  62/100 loss 0.2069 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.54e-03 13.4s
+  ep  63/100 loss 0.2059 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.47e-03 13.4s
+  ep  64/100 loss 0.2043 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 1.41e-03 13.4s
+  ep  65/100 loss 0.2030 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.34e-03 13.4s
+  ep  66/100 loss 0.2022 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.28e-03 13.4s
+  ep  67/100 loss 0.2008 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.21e-03 13.4s
+  ep  68/100 loss 0.1996 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.15e-03 13.4s
+  ep  69/100 loss 0.2001 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.09e-03 13.4s
+  ep  70/100 loss 0.1972 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 1.03e-03 13.4s
+  ep  71/100 loss 0.1975 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 9.71e-04 13.4s
+  ep  72/100 loss 0.1965 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 9.13e-04 13.4s
+  ep  73/100 loss 0.1953 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 8.56e-04 13.4s
+  ep  74/100 loss 0.1944 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 8.01e-04 13.4s
+  ep  75/100 loss 0.1943 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 7.47e-04 13.4s
+  ep  76/100 loss 0.1930 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.95e-04 13.4s
+  ep  77/100 loss 0.1921 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.45e-04 13.4s
+  ep  78/100 loss 0.1913 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 5.96e-04 13.4s
+  ep  79/100 loss 0.1910 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 5.49e-04 13.4s
+  ep  80/100 loss 0.1904 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 5.03e-04 13.4s
+  ep  81/100 loss 0.1896 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.60e-04 13.4s
+  ep  82/100 loss 0.1882 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 4.18e-04 13.4s
+  ep  83/100 loss 0.1875 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.79e-04 13.4s
+  ep  84/100 loss 0.1872 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.41e-04 13.4s
+  ep  85/100 loss 0.1863 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.05e-04 13.4s
+  ep  86/100 loss 0.1863 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 2.72e-04 13.4s
+  ep  87/100 loss 0.1861 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 2.40e-04 13.4s
+  ep  88/100 loss 0.1850 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 2.11e-04 13.4s
+  ep  89/100 loss 0.1851 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.84e-04 13.4s
+  ep  90/100 loss 0.1850 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 1.59e-04 13.4s
+  ep  91/100 loss 0.1838 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.37e-04 13.4s
+  ep  92/100 loss 0.1840 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.17e-04 13.4s
+  ep  93/100 loss 0.1836 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 9.88e-05 13.5s
+  ep  94/100 loss 0.1834 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 8.33e-05 13.4s
+  ep  95/100 loss 0.1841 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 7.01e-05 13.4s
+  ep  96/100 loss 0.1834 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.93e-05 13.4s
+  ep  97/100 loss 0.1825 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.08e-05 13.4s
+  ep  98/100 loss 0.1832 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.48e-05 13.4s
+  ep  99/100 loss 0.1829 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.12e-05 13.4s
+  ep 100/100 loss 0.1827 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.00e-05 13.4s
+[done] C-S-s1: 22.4 min (teacher forward 16.3 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s2: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 21.9706 feat_std 0.0352 (1/sqrt(d)=0.0722) lr 4.05e-04 8.0s
+  ep   2/100 loss 21.3963 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 8.05e-04 7.7s
+  ep   3/100 loss 21.2051 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 1.21e-03 7.8s
+  ep   4/100 loss 21.0649 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 1.61e-03 7.8s
+  ep   5/100 loss 20.9566 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 2.01e-03 7.8s
+  ep   6/100 loss 20.8796 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 2.41e-03 7.8s
+  ep   7/100 loss 20.7873 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 2.81e-03 7.8s
+  ep   8/100 loss 20.7012 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.21e-03 7.7s
+  ep   9/100 loss 20.5898 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.61e-03 7.7s
+  ep  10/100 loss 20.5286 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 4.00e-03 7.8s
+  ep  11/100 loss 20.4383 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 4.00e-03 7.7s
+  ep  12/100 loss 20.3460 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.00e-03 7.8s
+  ep  13/100 loss 20.2501 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.99e-03 7.7s
+  ep  14/100 loss 20.2087 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.98e-03 7.8s
+  ep  15/100 loss 20.0913 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.97e-03 7.8s
+  ep  16/100 loss 20.0332 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.96e-03 7.8s
+  ep  17/100 loss 19.9609 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.94e-03 7.8s
+  ep  18/100 loss 19.9082 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.92e-03 7.8s
+  ep  19/100 loss 19.8800 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 3.90e-03 7.8s
+  ep  20/100 loss 19.8078 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 3.88e-03 7.8s
+  ep  21/100 loss 19.7404 feat_std 0.0399 (1/sqrt(d)=0.0722) lr 3.86e-03 7.7s
+  ep  22/100 loss 19.6869 feat_std 0.0401 (1/sqrt(d)=0.0722) lr 3.83e-03 7.8s
+  ep  23/100 loss 19.6776 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 3.80e-03 7.8s
+  ep  24/100 loss 19.6207 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 3.77e-03 7.8s
+  ep  25/100 loss 19.6038 feat_std 0.0406 (1/sqrt(d)=0.0722) lr 3.73e-03 7.8s
+  ep  26/100 loss 19.5450 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 3.70e-03 7.8s
+  ep  27/100 loss 19.5334 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 3.66e-03 7.7s
+  ep  28/100 loss 19.4779 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 3.62e-03 7.8s
+  ep  29/100 loss 19.4426 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.58e-03 7.8s
+  ep  30/100 loss 19.3918 feat_std 0.0416 (1/sqrt(d)=0.0722) lr 3.54e-03 7.8s
+  ep  31/100 loss 19.3814 feat_std 0.0418 (1/sqrt(d)=0.0722) lr 3.49e-03 7.8s
+  ep  32/100 loss 19.3494 feat_std 0.0419 (1/sqrt(d)=0.0722) lr 3.44e-03 7.8s
+  ep  33/100 loss 19.3096 feat_std 0.0421 (1/sqrt(d)=0.0722) lr 3.40e-03 7.8s
+  ep  34/100 loss 19.2928 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 3.34e-03 7.8s
+  ep  35/100 loss 19.2649 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 3.29e-03 7.8s
+  ep  36/100 loss 19.2284 feat_std 0.0427 (1/sqrt(d)=0.0722) lr 3.24e-03 7.7s
+  ep  37/100 loss 19.1824 feat_std 0.0428 (1/sqrt(d)=0.0722) lr 3.18e-03 7.8s
+  ep  38/100 loss 19.1707 feat_std 0.0428 (1/sqrt(d)=0.0722) lr 3.13e-03 7.8s
+  ep  39/100 loss 19.1473 feat_std 0.0429 (1/sqrt(d)=0.0722) lr 3.07e-03 7.8s
+  ep  40/100 loss 19.1159 feat_std 0.0430 (1/sqrt(d)=0.0722) lr 3.01e-03 7.8s
+  ep  41/100 loss 19.0896 feat_std 0.0430 (1/sqrt(d)=0.0722) lr 2.95e-03 7.8s
+  ep  42/100 loss 19.0637 feat_std 0.0430 (1/sqrt(d)=0.0722) lr 2.89e-03 7.8s
+  ep  43/100 loss 19.0320 feat_std 0.0433 (1/sqrt(d)=0.0722) lr 2.83e-03 7.8s
+  ep  44/100 loss 19.0201 feat_std 0.0432 (1/sqrt(d)=0.0722) lr 2.76e-03 7.8s
+  ep  45/100 loss 18.9797 feat_std 0.0435 (1/sqrt(d)=0.0722) lr 2.70e-03 7.8s
+  ep  46/100 loss 18.9856 feat_std 0.0435 (1/sqrt(d)=0.0722) lr 2.63e-03 7.8s
+  ep  47/100 loss 18.9380 feat_std 0.0438 (1/sqrt(d)=0.0722) lr 2.57e-03 7.8s
+  ep  48/100 loss 18.9061 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.50e-03 7.8s
+  ep  49/100 loss 18.8653 feat_std 0.0441 (1/sqrt(d)=0.0722) lr 2.43e-03 7.8s
+  ep  50/100 loss 18.8673 feat_std 0.0442 (1/sqrt(d)=0.0722) lr 2.36e-03 7.8s
+  ep  51/100 loss 18.8392 feat_std 0.0441 (1/sqrt(d)=0.0722) lr 2.30e-03 7.8s
+  ep  52/100 loss 18.8274 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.23e-03 7.8s
+  ep  53/100 loss 18.8338 feat_std 0.0440 (1/sqrt(d)=0.0722) lr 2.16e-03 7.8s
+  ep  54/100 loss 18.7650 feat_std 0.0443 (1/sqrt(d)=0.0722) lr 2.09e-03 7.7s
+  ep  55/100 loss 18.7460 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 2.02e-03 7.7s
+  ep  56/100 loss 18.7194 feat_std 0.0443 (1/sqrt(d)=0.0722) lr 1.95e-03 7.7s
+  ep  57/100 loss 18.7284 feat_std 0.0445 (1/sqrt(d)=0.0722) lr 1.88e-03 7.8s
+  ep  58/100 loss 18.6736 feat_std 0.0446 (1/sqrt(d)=0.0722) lr 1.81e-03 7.8s
+  ep  59/100 loss 18.6772 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.74e-03 7.8s
+  ep  60/100 loss 18.6130 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.68e-03 7.8s
+  ep  61/100 loss 18.6256 feat_std 0.0446 (1/sqrt(d)=0.0722) lr 1.61e-03 7.8s
+  ep  62/100 loss 18.5950 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.54e-03 7.7s
+  ep  63/100 loss 18.5621 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.47e-03 7.7s
+  ep  64/100 loss 18.5904 feat_std 0.0447 (1/sqrt(d)=0.0722) lr 1.41e-03 7.7s
+  ep  65/100 loss 18.5416 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.34e-03 7.8s
+  ep  66/100 loss 18.5072 feat_std 0.0448 (1/sqrt(d)=0.0722) lr 1.28e-03 7.8s
+  ep  67/100 loss 18.4879 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.21e-03 7.7s
+  ep  68/100 loss 18.4531 feat_std 0.0449 (1/sqrt(d)=0.0722) lr 1.15e-03 7.8s
+  ep  69/100 loss 18.4663 feat_std 0.0450 (1/sqrt(d)=0.0722) lr 1.09e-03 7.8s
+  ep  70/100 loss 18.4390 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 1.03e-03 7.8s
+  ep  71/100 loss 18.4019 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 9.71e-04 7.8s
+  ep  72/100 loss 18.4005 feat_std 0.0451 (1/sqrt(d)=0.0722) lr 9.13e-04 7.8s
+  ep  73/100 loss 18.3615 feat_std 0.0452 (1/sqrt(d)=0.0722) lr 8.56e-04 7.8s
+  ep  74/100 loss 18.3251 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 8.01e-04 7.8s
+  ep  75/100 loss 18.3058 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 7.47e-04 7.8s
+  ep  76/100 loss 18.2707 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 6.95e-04 7.8s
+  ep  77/100 loss 18.2793 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 6.45e-04 7.8s
+  ep  78/100 loss 18.2357 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 5.96e-04 7.8s
+  ep  79/100 loss 18.2590 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.49e-04 7.8s
+  ep  80/100 loss 18.2189 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.03e-04 7.8s
+  ep  81/100 loss 18.2177 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 4.60e-04 7.8s
+  ep  82/100 loss 18.1790 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 4.18e-04 7.8s
+  ep  83/100 loss 18.1838 feat_std 0.0453 (1/sqrt(d)=0.0722) lr 3.79e-04 7.8s
+  ep  84/100 loss 18.1793 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 3.41e-04 7.8s
+  ep  85/100 loss 18.1920 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 3.05e-04 7.8s
+  ep  86/100 loss 18.1751 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.72e-04 7.8s
+  ep  87/100 loss 18.1570 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.40e-04 7.7s
+  ep  88/100 loss 18.1260 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 2.11e-04 7.8s
+  ep  89/100 loss 18.1204 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.84e-04 7.8s
+  ep  90/100 loss 18.1017 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 1.59e-04 7.8s
+  ep  91/100 loss 18.0906 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.37e-04 7.7s
+  ep  92/100 loss 18.0937 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 1.17e-04 7.8s
+  ep  93/100 loss 18.1158 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 9.88e-05 7.8s
+  ep  94/100 loss 18.0719 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 8.33e-05 7.8s
+  ep  95/100 loss 18.0679 feat_std 0.0455 (1/sqrt(d)=0.0722) lr 7.01e-05 7.8s
+  ep  96/100 loss 18.0876 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.93e-05 7.8s
+  ep  97/100 loss 18.0727 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 5.08e-05 7.7s
+  ep  98/100 loss 18.0577 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.48e-05 7.8s
+  ep  99/100 loss 18.0724 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.12e-05 7.8s
+  ep 100/100 loss 18.0575 feat_std 0.0454 (1/sqrt(d)=0.0722) lr 4.00e-05 7.8s
+[done] B-S-s2: 12.9 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s2: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.6616 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 4.05e-04 13.7s
+  ep   2/100 loss 0.5287 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 8.05e-04 13.4s
+  ep   3/100 loss 0.4987 feat_std 0.0347 (1/sqrt(d)=0.0722) lr 1.21e-03 13.4s
+  ep   4/100 loss 0.4759 feat_std 0.0333 (1/sqrt(d)=0.0722) lr 1.61e-03 13.4s
+  ep   5/100 loss 0.4556 feat_std 0.0324 (1/sqrt(d)=0.0722) lr 2.01e-03 13.4s
+  ep   6/100 loss 0.4372 feat_std 0.0321 (1/sqrt(d)=0.0722) lr 2.41e-03 13.4s
+  ep   7/100 loss 0.4170 feat_std 0.0325 (1/sqrt(d)=0.0722) lr 2.81e-03 13.4s
+  ep   8/100 loss 0.4010 feat_std 0.0331 (1/sqrt(d)=0.0722) lr 3.21e-03 13.4s
+  ep   9/100 loss 0.3887 feat_std 0.0338 (1/sqrt(d)=0.0722) lr 3.61e-03 13.4s
+  ep  10/100 loss 0.3757 feat_std 0.0347 (1/sqrt(d)=0.0722) lr 4.00e-03 13.4s
+  ep  11/100 loss 0.3651 feat_std 0.0353 (1/sqrt(d)=0.0722) lr 4.00e-03 13.4s
+  ep  12/100 loss 0.3528 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 4.00e-03 13.4s
+  ep  13/100 loss 0.3441 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 3.99e-03 13.5s
+  ep  14/100 loss 0.3358 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 3.98e-03 13.4s
+  ep  15/100 loss 0.3275 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 3.97e-03 13.4s
+  ep  16/100 loss 0.3206 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 3.96e-03 13.4s
+  ep  17/100 loss 0.3146 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.94e-03 13.4s
+  ep  18/100 loss 0.3098 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.92e-03 13.4s
+  ep  19/100 loss 0.3044 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.90e-03 13.4s
+  ep  20/100 loss 0.2984 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.88e-03 13.4s
+  ep  21/100 loss 0.2943 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.86e-03 13.4s
+  ep  22/100 loss 0.2912 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.83e-03 13.4s
+  ep  23/100 loss 0.2852 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.80e-03 13.4s
+  ep  24/100 loss 0.2818 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.77e-03 13.4s
+  ep  25/100 loss 0.2771 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.73e-03 13.4s
+  ep  26/100 loss 0.2743 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.70e-03 13.4s
+  ep  27/100 loss 0.2715 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.66e-03 13.4s
+  ep  28/100 loss 0.2665 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.62e-03 13.4s
+  ep  29/100 loss 0.2651 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.58e-03 13.4s
+  ep  30/100 loss 0.2625 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.54e-03 13.4s
+  ep  31/100 loss 0.2586 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.49e-03 13.4s
+  ep  32/100 loss 0.2570 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.44e-03 13.4s
+  ep  33/100 loss 0.2541 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.40e-03 13.4s
+  ep  34/100 loss 0.2519 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.34e-03 13.4s
+  ep  35/100 loss 0.2487 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.29e-03 13.4s
+  ep  36/100 loss 0.2488 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.24e-03 13.4s
+  ep  37/100 loss 0.2455 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.18e-03 13.4s
+  ep  38/100 loss 0.2439 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.13e-03 13.4s
+  ep  39/100 loss 0.2416 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.07e-03 13.4s
+  ep  40/100 loss 0.2394 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.01e-03 13.4s
+  ep  41/100 loss 0.2379 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.95e-03 13.4s
+  ep  42/100 loss 0.2355 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.89e-03 13.4s
+  ep  43/100 loss 0.2343 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.83e-03 13.4s
+  ep  44/100 loss 0.2314 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 2.76e-03 13.4s
+  ep  45/100 loss 0.2308 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.70e-03 13.4s
+  ep  46/100 loss 0.2290 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 2.63e-03 13.4s
+  ep  47/100 loss 0.2279 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.57e-03 13.4s
+  ep  48/100 loss 0.2264 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.50e-03 13.4s
+  ep  49/100 loss 0.2243 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.43e-03 13.4s
+  ep  50/100 loss 0.2232 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.36e-03 13.4s
+  ep  51/100 loss 0.2208 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.30e-03 13.4s
+  ep  52/100 loss 0.2205 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.23e-03 13.4s
+  ep  53/100 loss 0.2181 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 2.16e-03 13.4s
+  ep  54/100 loss 0.2182 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 2.09e-03 13.4s
+  ep  55/100 loss 0.2161 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 2.02e-03 13.4s
+  ep  56/100 loss 0.2149 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 1.95e-03 13.4s
+  ep  57/100 loss 0.2140 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 1.88e-03 13.4s
+  ep  58/100 loss 0.2122 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.81e-03 13.4s
+  ep  59/100 loss 0.2111 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.74e-03 13.4s
+  ep  60/100 loss 0.2093 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.68e-03 13.4s
+  ep  61/100 loss 0.2084 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.61e-03 13.4s
+  ep  62/100 loss 0.2078 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 1.54e-03 13.4s
+  ep  63/100 loss 0.2060 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.47e-03 13.4s
+  ep  64/100 loss 0.2049 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.41e-03 13.4s
+  ep  65/100 loss 0.2040 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.34e-03 13.4s
+  ep  66/100 loss 0.2029 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.28e-03 13.4s
+  ep  67/100 loss 0.2015 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 1.21e-03 13.4s
+  ep  68/100 loss 0.2001 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 1.15e-03 13.4s
+  ep  69/100 loss 0.2003 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 1.09e-03 13.5s
+  ep  70/100 loss 0.1989 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 1.03e-03 13.4s
+  ep  71/100 loss 0.1975 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 9.71e-04 13.4s
+  ep  72/100 loss 0.1971 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 9.13e-04 13.4s
+  ep  73/100 loss 0.1965 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 8.56e-04 13.4s
+  ep  74/100 loss 0.1953 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 8.01e-04 13.4s
+  ep  75/100 loss 0.1945 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 7.47e-04 13.4s
+  ep  76/100 loss 0.1924 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.95e-04 13.4s
+  ep  77/100 loss 0.1914 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 6.45e-04 13.4s
+  ep  78/100 loss 0.1917 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 5.96e-04 13.4s
+  ep  79/100 loss 0.1908 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 5.49e-04 13.4s
+  ep  80/100 loss 0.1900 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.03e-04 13.4s
+  ep  81/100 loss 0.1899 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.60e-04 13.4s
+  ep  82/100 loss 0.1895 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.18e-04 13.4s
+  ep  83/100 loss 0.1879 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 3.79e-04 13.4s
+  ep  84/100 loss 0.1880 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 3.41e-04 13.4s
+  ep  85/100 loss 0.1867 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 3.05e-04 13.4s
+  ep  86/100 loss 0.1871 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 2.72e-04 13.4s
+  ep  87/100 loss 0.1859 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 2.40e-04 13.4s
+  ep  88/100 loss 0.1853 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 2.11e-04 13.4s
+  ep  89/100 loss 0.1857 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 1.84e-04 13.4s
+  ep  90/100 loss 0.1851 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 1.59e-04 13.4s
+  ep  91/100 loss 0.1847 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 1.37e-04 13.4s
+  ep  92/100 loss 0.1847 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 1.17e-04 13.4s
+  ep  93/100 loss 0.1844 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 9.88e-05 13.4s
+  ep  94/100 loss 0.1832 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 8.33e-05 13.4s
+  ep  95/100 loss 0.1834 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 7.01e-05 13.4s
+  ep  96/100 loss 0.1838 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 5.93e-05 13.5s
+  ep  97/100 loss 0.1836 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 5.08e-05 13.4s
+  ep  98/100 loss 0.1833 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.48e-05 13.5s
+  ep  99/100 loss 0.1826 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.12e-05 13.4s
+  ep 100/100 loss 0.1834 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.00e-05 13.4s
+[done] C-S-s2: 22.4 min (teacher forward 16.3 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-L-s0: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 21.8721 feat_std 0.0251 (1/sqrt(d)=0.0510) lr 4.05e-04 14.1s
+  ep   2/100 loss 21.3331 feat_std 0.0262 (1/sqrt(d)=0.0510) lr 8.05e-04 13.9s
+  ep   3/100 loss 21.1613 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 1.21e-03 13.9s
+  ep   4/100 loss 21.0231 feat_std 0.0271 (1/sqrt(d)=0.0510) lr 1.61e-03 14.0s
+  ep   5/100 loss 20.9490 feat_std 0.0267 (1/sqrt(d)=0.0510) lr 2.01e-03 14.0s
+  ep   6/100 loss 20.8194 feat_std 0.0267 (1/sqrt(d)=0.0510) lr 2.41e-03 13.9s
+  ep   7/100 loss 20.7228 feat_std 0.0267 (1/sqrt(d)=0.0510) lr 2.81e-03 14.0s
+  ep   8/100 loss 20.6157 feat_std 0.0268 (1/sqrt(d)=0.0510) lr 3.21e-03 13.9s
+  ep   9/100 loss 20.5183 feat_std 0.0268 (1/sqrt(d)=0.0510) lr 3.61e-03 14.0s
+  ep  10/100 loss 20.4057 feat_std 0.0269 (1/sqrt(d)=0.0510) lr 4.00e-03 13.9s
+  ep  11/100 loss 20.2772 feat_std 0.0269 (1/sqrt(d)=0.0510) lr 4.00e-03 13.9s
+  ep  12/100 loss 20.1677 feat_std 0.0270 (1/sqrt(d)=0.0510) lr 4.00e-03 13.9s
+  ep  13/100 loss 20.0903 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.99e-03 14.0s
+  ep  14/100 loss 19.9970 feat_std 0.0274 (1/sqrt(d)=0.0510) lr 3.98e-03 13.9s
+  ep  15/100 loss 19.9306 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.97e-03 14.0s
+  ep  16/100 loss 19.8323 feat_std 0.0279 (1/sqrt(d)=0.0510) lr 3.96e-03 14.0s
+  ep  17/100 loss 19.7512 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.94e-03 13.9s
+  ep  18/100 loss 19.6712 feat_std 0.0284 (1/sqrt(d)=0.0510) lr 3.92e-03 14.0s
+  ep  19/100 loss 19.6485 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.90e-03 13.9s
+  ep  20/100 loss 19.5636 feat_std 0.0289 (1/sqrt(d)=0.0510) lr 3.88e-03 13.9s
+  ep  21/100 loss 19.5187 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 3.86e-03 13.9s
+  ep  22/100 loss 19.4607 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 3.83e-03 14.0s
+  ep  23/100 loss 19.4208 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 3.80e-03 13.9s
+  ep  24/100 loss 19.3888 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.77e-03 14.0s
+  ep  25/100 loss 19.3328 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 3.73e-03 14.0s
+  ep  26/100 loss 19.2966 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 3.70e-03 13.9s
+  ep  27/100 loss 19.2650 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.66e-03 13.9s
+  ep  28/100 loss 19.2198 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.62e-03 13.9s
+  ep  29/100 loss 19.1746 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.58e-03 13.9s
+  ep  30/100 loss 19.1500 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 3.54e-03 13.9s
+  ep  31/100 loss 19.1564 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.49e-03 13.9s
+  ep  32/100 loss 19.0780 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.44e-03 13.9s
+  ep  33/100 loss 19.0742 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 3.40e-03 13.9s
+  ep  34/100 loss 19.0115 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 3.34e-03 13.9s
+  ep  35/100 loss 18.9811 feat_std 0.0312 (1/sqrt(d)=0.0510) lr 3.29e-03 13.9s
+  ep  36/100 loss 18.9431 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 3.24e-03 13.9s
+  ep  37/100 loss 18.9268 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 3.18e-03 13.9s
+  ep  38/100 loss 18.8924 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 3.13e-03 13.9s
+  ep  39/100 loss 18.8684 feat_std 0.0316 (1/sqrt(d)=0.0510) lr 3.07e-03 13.9s
+  ep  40/100 loss 18.8434 feat_std 0.0320 (1/sqrt(d)=0.0510) lr 3.01e-03 13.9s
+  ep  41/100 loss 18.8283 feat_std 0.0321 (1/sqrt(d)=0.0510) lr 2.95e-03 13.9s
+  ep  42/100 loss 18.7575 feat_std 0.0321 (1/sqrt(d)=0.0510) lr 2.89e-03 13.9s
+  ep  43/100 loss 18.7320 feat_std 0.0322 (1/sqrt(d)=0.0510) lr 2.83e-03 13.9s
+  ep  44/100 loss 18.7058 feat_std 0.0323 (1/sqrt(d)=0.0510) lr 2.76e-03 13.9s
+  ep  45/100 loss 18.6507 feat_std 0.0324 (1/sqrt(d)=0.0510) lr 2.70e-03 13.9s
+  ep  46/100 loss 18.6285 feat_std 0.0324 (1/sqrt(d)=0.0510) lr 2.63e-03 13.9s
+  ep  47/100 loss 18.6416 feat_std 0.0325 (1/sqrt(d)=0.0510) lr 2.57e-03 13.9s
+  ep  48/100 loss 18.5833 feat_std 0.0325 (1/sqrt(d)=0.0510) lr 2.50e-03 13.9s
+  ep  49/100 loss 18.5581 feat_std 0.0326 (1/sqrt(d)=0.0510) lr 2.43e-03 13.9s
+  ep  50/100 loss 18.5188 feat_std 0.0327 (1/sqrt(d)=0.0510) lr 2.36e-03 13.9s
+  ep  51/100 loss 18.4509 feat_std 0.0328 (1/sqrt(d)=0.0510) lr 2.30e-03 13.9s
+  ep  52/100 loss 18.4767 feat_std 0.0329 (1/sqrt(d)=0.0510) lr 2.23e-03 14.0s
+  ep  53/100 loss 18.4179 feat_std 0.0330 (1/sqrt(d)=0.0510) lr 2.16e-03 14.0s
+  ep  54/100 loss 18.4059 feat_std 0.0331 (1/sqrt(d)=0.0510) lr 2.09e-03 13.9s
+  ep  55/100 loss 18.4149 feat_std 0.0331 (1/sqrt(d)=0.0510) lr 2.02e-03 13.9s
+  ep  56/100 loss 18.3669 feat_std 0.0332 (1/sqrt(d)=0.0510) lr 1.95e-03 13.9s
+  ep  57/100 loss 18.3487 feat_std 0.0333 (1/sqrt(d)=0.0510) lr 1.88e-03 13.9s
+  ep  58/100 loss 18.3005 feat_std 0.0334 (1/sqrt(d)=0.0510) lr 1.81e-03 14.0s
+  ep  59/100 loss 18.2960 feat_std 0.0335 (1/sqrt(d)=0.0510) lr 1.74e-03 13.9s
+  ep  60/100 loss 18.2733 feat_std 0.0336 (1/sqrt(d)=0.0510) lr 1.68e-03 13.9s
+  ep  61/100 loss 18.2282 feat_std 0.0337 (1/sqrt(d)=0.0510) lr 1.61e-03 13.9s
+  ep  62/100 loss 18.1958 feat_std 0.0337 (1/sqrt(d)=0.0510) lr 1.54e-03 13.9s
+  ep  63/100 loss 18.1575 feat_std 0.0338 (1/sqrt(d)=0.0510) lr 1.47e-03 13.9s
+  ep  64/100 loss 18.1511 feat_std 0.0339 (1/sqrt(d)=0.0510) lr 1.41e-03 13.9s
+  ep  65/100 loss 18.1070 feat_std 0.0339 (1/sqrt(d)=0.0510) lr 1.34e-03 13.9s
+  ep  66/100 loss 18.0961 feat_std 0.0340 (1/sqrt(d)=0.0510) lr 1.28e-03 13.9s
+  ep  67/100 loss 18.0614 feat_std 0.0340 (1/sqrt(d)=0.0510) lr 1.21e-03 14.0s
+  ep  68/100 loss 18.0455 feat_std 0.0341 (1/sqrt(d)=0.0510) lr 1.15e-03 13.9s
+  ep  69/100 loss 17.9728 feat_std 0.0342 (1/sqrt(d)=0.0510) lr 1.09e-03 14.0s
+  ep  70/100 loss 17.9662 feat_std 0.0342 (1/sqrt(d)=0.0510) lr 1.03e-03 13.9s
+  ep  71/100 loss 17.9793 feat_std 0.0342 (1/sqrt(d)=0.0510) lr 9.71e-04 13.9s
+  ep  72/100 loss 17.9258 feat_std 0.0343 (1/sqrt(d)=0.0510) lr 9.13e-04 13.9s
+  ep  73/100 loss 17.9022 feat_std 0.0344 (1/sqrt(d)=0.0510) lr 8.56e-04 14.0s
+  ep  74/100 loss 17.8749 feat_std 0.0344 (1/sqrt(d)=0.0510) lr 8.01e-04 13.9s
+  ep  75/100 loss 17.8680 feat_std 0.0344 (1/sqrt(d)=0.0510) lr 7.47e-04 13.9s
+  ep  76/100 loss 17.8141 feat_std 0.0344 (1/sqrt(d)=0.0510) lr 6.95e-04 13.9s
+  ep  77/100 loss 17.8146 feat_std 0.0345 (1/sqrt(d)=0.0510) lr 6.45e-04 13.9s
+  ep  78/100 loss 17.8095 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 5.96e-04 14.0s
+  ep  79/100 loss 17.7668 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 5.49e-04 14.0s
+  ep  80/100 loss 17.7548 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 5.03e-04 13.9s
+  ep  81/100 loss 17.7378 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 4.60e-04 14.0s
+  ep  82/100 loss 17.7406 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 4.18e-04 13.9s
+  ep  83/100 loss 17.6979 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 3.79e-04 13.9s
+  ep  84/100 loss 17.6808 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 3.41e-04 14.0s
+  ep  85/100 loss 17.6452 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 3.05e-04 13.9s
+  ep  86/100 loss 17.6441 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 2.72e-04 14.0s
+  ep  87/100 loss 17.6613 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 2.40e-04 13.9s
+  ep  88/100 loss 17.6384 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 2.11e-04 14.0s
+  ep  89/100 loss 17.6265 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 1.84e-04 14.0s
+  ep  90/100 loss 17.6120 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 1.59e-04 14.0s
+  ep  91/100 loss 17.6191 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 1.37e-04 14.0s
+  ep  92/100 loss 17.5866 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 1.17e-04 14.0s
+  ep  93/100 loss 17.5528 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 9.88e-05 13.9s
+  ep  94/100 loss 17.5674 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 8.33e-05 14.0s
+  ep  95/100 loss 17.5842 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 7.01e-05 14.0s
+  ep  96/100 loss 17.5983 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 5.93e-05 14.0s
+  ep  97/100 loss 17.5897 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 5.08e-05 14.0s
+  ep  98/100 loss 17.5603 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 4.48e-05 14.0s
+  ep  99/100 loss 17.5450 feat_std 0.0349 (1/sqrt(d)=0.0510) lr 4.12e-05 13.9s
+  ep 100/100 loss 17.5667 feat_std 0.0349 (1/sqrt(d)=0.0510) lr 4.00e-05 14.0s
+[done] B-L-s0: 23.2 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-L-s0: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.6579 feat_std 0.0258 (1/sqrt(d)=0.0510) lr 4.05e-04 16.8s
+  ep   2/100 loss 0.5267 feat_std 0.0259 (1/sqrt(d)=0.0510) lr 8.05e-04 16.5s
+  ep   3/100 loss 0.4947 feat_std 0.0247 (1/sqrt(d)=0.0510) lr 1.21e-03 16.5s
+  ep   4/100 loss 0.4668 feat_std 0.0234 (1/sqrt(d)=0.0510) lr 1.61e-03 16.5s
+  ep   5/100 loss 0.4448 feat_std 0.0229 (1/sqrt(d)=0.0510) lr 2.01e-03 16.5s
+  ep   6/100 loss 0.4230 feat_std 0.0228 (1/sqrt(d)=0.0510) lr 2.41e-03 16.5s
+  ep   7/100 loss 0.4032 feat_std 0.0231 (1/sqrt(d)=0.0510) lr 2.81e-03 16.5s
+  ep   8/100 loss 0.3859 feat_std 0.0236 (1/sqrt(d)=0.0510) lr 3.21e-03 16.5s
+  ep   9/100 loss 0.3709 feat_std 0.0244 (1/sqrt(d)=0.0510) lr 3.61e-03 16.5s
+  ep  10/100 loss 0.3575 feat_std 0.0253 (1/sqrt(d)=0.0510) lr 4.00e-03 16.5s
+  ep  11/100 loss 0.3438 feat_std 0.0262 (1/sqrt(d)=0.0510) lr 4.00e-03 16.5s
+  ep  12/100 loss 0.3324 feat_std 0.0270 (1/sqrt(d)=0.0510) lr 4.00e-03 16.5s
+  ep  13/100 loss 0.3203 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.99e-03 16.5s
+  ep  14/100 loss 0.3106 feat_std 0.0282 (1/sqrt(d)=0.0510) lr 3.98e-03 16.5s
+  ep  15/100 loss 0.2999 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.97e-03 16.5s
+  ep  16/100 loss 0.2933 feat_std 0.0289 (1/sqrt(d)=0.0510) lr 3.96e-03 16.5s
+  ep  17/100 loss 0.2846 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 3.94e-03 16.5s
+  ep  18/100 loss 0.2773 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.92e-03 16.5s
+  ep  19/100 loss 0.2695 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.90e-03 16.5s
+  ep  20/100 loss 0.2641 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.88e-03 16.5s
+  ep  21/100 loss 0.2583 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.86e-03 16.5s
+  ep  22/100 loss 0.2526 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.83e-03 16.5s
+  ep  23/100 loss 0.2472 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.80e-03 16.5s
+  ep  24/100 loss 0.2440 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.77e-03 16.5s
+  ep  25/100 loss 0.2397 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 3.73e-03 16.5s
+  ep  26/100 loss 0.2357 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 3.70e-03 16.5s
+  ep  27/100 loss 0.2315 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 3.66e-03 16.5s
+  ep  28/100 loss 0.2294 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 3.62e-03 16.5s
+  ep  29/100 loss 0.2243 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.58e-03 16.5s
+  ep  30/100 loss 0.2220 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.54e-03 16.5s
+  ep  31/100 loss 0.2185 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.49e-03 16.6s
+  ep  32/100 loss 0.2170 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.44e-03 16.5s
+  ep  33/100 loss 0.2145 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.40e-03 16.5s
+  ep  34/100 loss 0.2126 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 3.34e-03 16.5s
+  ep  35/100 loss 0.2093 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.29e-03 16.5s
+  ep  36/100 loss 0.2070 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.24e-03 16.5s
+  ep  37/100 loss 0.2044 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.18e-03 16.5s
+  ep  38/100 loss 0.2024 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.13e-03 16.5s
+  ep  39/100 loss 0.1996 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.07e-03 16.5s
+  ep  40/100 loss 0.1991 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.01e-03 16.5s
+  ep  41/100 loss 0.1970 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.95e-03 16.6s
+  ep  42/100 loss 0.1949 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.89e-03 16.5s
+  ep  43/100 loss 0.1931 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.83e-03 16.5s
+  ep  44/100 loss 0.1918 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.76e-03 16.5s
+  ep  45/100 loss 0.1888 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.70e-03 16.5s
+  ep  46/100 loss 0.1886 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.63e-03 16.5s
+  ep  47/100 loss 0.1869 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.57e-03 16.5s
+  ep  48/100 loss 0.1846 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.50e-03 16.5s
+  ep  49/100 loss 0.1836 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 2.43e-03 16.6s
+  ep  50/100 loss 0.1828 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 2.36e-03 16.5s
+  ep  51/100 loss 0.1805 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 2.30e-03 16.5s
+  ep  52/100 loss 0.1784 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.23e-03 16.5s
+  ep  53/100 loss 0.1774 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.16e-03 16.5s
+  ep  54/100 loss 0.1768 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.09e-03 16.6s
+  ep  55/100 loss 0.1754 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.02e-03 16.5s
+  ep  56/100 loss 0.1740 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.95e-03 16.5s
+  ep  57/100 loss 0.1724 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.88e-03 16.5s
+  ep  58/100 loss 0.1715 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.81e-03 16.5s
+  ep  59/100 loss 0.1700 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.74e-03 16.5s
+  ep  60/100 loss 0.1688 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.68e-03 16.5s
+  ep  61/100 loss 0.1676 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.61e-03 16.6s
+  ep  62/100 loss 0.1665 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.54e-03 16.5s
+  ep  63/100 loss 0.1653 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.47e-03 16.6s
+  ep  64/100 loss 0.1638 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.41e-03 16.5s
+  ep  65/100 loss 0.1642 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.34e-03 16.5s
+  ep  66/100 loss 0.1619 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.28e-03 16.6s
+  ep  67/100 loss 0.1610 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.21e-03 16.6s
+  ep  68/100 loss 0.1600 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.15e-03 16.6s
+  ep  69/100 loss 0.1597 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.09e-03 16.7s
+  ep  70/100 loss 0.1579 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.03e-03 16.6s
+  ep  71/100 loss 0.1573 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 9.71e-04 16.6s
+  ep  72/100 loss 0.1561 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 9.13e-04 16.8s
+  ep  73/100 loss 0.1553 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 8.56e-04 16.7s
+  ep  74/100 loss 0.1546 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 8.01e-04 16.7s
+  ep  75/100 loss 0.1531 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 7.47e-04 16.7s
+  ep  76/100 loss 0.1524 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 6.95e-04 16.6s
+  ep  77/100 loss 0.1517 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 6.45e-04 16.6s
+  ep  78/100 loss 0.1507 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 5.96e-04 16.7s
+  ep  79/100 loss 0.1506 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 5.49e-04 17.0s
+  ep  80/100 loss 0.1498 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 5.03e-04 16.6s
+  ep  81/100 loss 0.1488 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 4.60e-04 16.6s
+  ep  82/100 loss 0.1481 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 4.18e-04 16.6s
+  ep  83/100 loss 0.1483 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.79e-04 16.8s
+  ep  84/100 loss 0.1469 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.41e-04 16.8s
+  ep  85/100 loss 0.1464 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.05e-04 16.8s
+  ep  86/100 loss 0.1460 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 2.72e-04 16.7s
+  ep  87/100 loss 0.1454 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 2.40e-04 16.6s
+  ep  88/100 loss 0.1452 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.11e-04 16.5s
+  ep  89/100 loss 0.1448 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 1.84e-04 16.5s
+  ep  90/100 loss 0.1444 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 1.59e-04 16.6s
+  ep  91/100 loss 0.1442 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 1.37e-04 16.6s
+  ep  92/100 loss 0.1432 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 1.17e-04 16.5s
+  ep  93/100 loss 0.1432 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 9.88e-05 16.6s
+  ep  94/100 loss 0.1433 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 8.33e-05 16.7s
+  ep  95/100 loss 0.1426 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 7.01e-05 16.7s
+  ep  96/100 loss 0.1430 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 5.93e-05 16.7s
+  ep  97/100 loss 0.1426 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 5.08e-05 16.7s
+  ep  98/100 loss 0.1421 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 4.48e-05 16.7s
+  ep  99/100 loss 0.1425 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 4.12e-05 16.7s
+  ep 100/100 loss 0.1425 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 4.00e-05 16.7s
+[done] C-L-s0: 27.6 min (teacher forward 16.3 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-L-s1: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 21.7713 feat_std 0.0245 (1/sqrt(d)=0.0510) lr 4.05e-04 14.2s
+  ep   2/100 loss 21.2892 feat_std 0.0258 (1/sqrt(d)=0.0510) lr 8.05e-04 14.0s
+  ep   3/100 loss 21.1300 feat_std 0.0264 (1/sqrt(d)=0.0510) lr 1.21e-03 14.4s
+  ep   4/100 loss 21.0193 feat_std 0.0263 (1/sqrt(d)=0.0510) lr 1.61e-03 14.3s
+  ep   5/100 loss 20.9177 feat_std 0.0262 (1/sqrt(d)=0.0510) lr 2.01e-03 14.3s
+  ep   6/100 loss 20.8071 feat_std 0.0264 (1/sqrt(d)=0.0510) lr 2.41e-03 14.3s
+  ep   7/100 loss 20.7352 feat_std 0.0266 (1/sqrt(d)=0.0510) lr 2.81e-03 14.3s
+  ep   8/100 loss 20.6325 feat_std 0.0266 (1/sqrt(d)=0.0510) lr 3.21e-03 14.3s
+  ep   9/100 loss 20.5417 feat_std 0.0268 (1/sqrt(d)=0.0510) lr 3.61e-03 14.3s
+  ep  10/100 loss 20.4467 feat_std 0.0269 (1/sqrt(d)=0.0510) lr 4.00e-03 14.3s
+  ep  11/100 loss 20.3275 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 4.00e-03 14.3s
+  ep  12/100 loss 20.2058 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 4.00e-03 14.3s
+  ep  13/100 loss 20.1086 feat_std 0.0274 (1/sqrt(d)=0.0510) lr 3.99e-03 14.3s
+  ep  14/100 loss 20.0188 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.98e-03 14.3s
+  ep  15/100 loss 19.9475 feat_std 0.0277 (1/sqrt(d)=0.0510) lr 3.97e-03 14.3s
+  ep  16/100 loss 19.8474 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.96e-03 14.3s
+  ep  17/100 loss 19.8129 feat_std 0.0281 (1/sqrt(d)=0.0510) lr 3.94e-03 14.3s
+  ep  18/100 loss 19.7424 feat_std 0.0283 (1/sqrt(d)=0.0510) lr 3.92e-03 14.3s
+  ep  19/100 loss 19.6518 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.90e-03 14.2s
+  ep  20/100 loss 19.6239 feat_std 0.0288 (1/sqrt(d)=0.0510) lr 3.88e-03 14.3s
+  ep  21/100 loss 19.5694 feat_std 0.0290 (1/sqrt(d)=0.0510) lr 3.86e-03 14.3s
+  ep  22/100 loss 19.5148 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 3.83e-03 14.2s
+  ep  23/100 loss 19.4913 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.80e-03 14.2s
+  ep  24/100 loss 19.4205 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.77e-03 14.2s
+  ep  25/100 loss 19.3876 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.73e-03 14.2s
+  ep  26/100 loss 19.3312 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 3.70e-03 14.2s
+  ep  27/100 loss 19.3077 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.66e-03 14.2s
+  ep  28/100 loss 19.2343 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.62e-03 14.2s
+  ep  29/100 loss 19.2386 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.58e-03 14.2s
+  ep  30/100 loss 19.1580 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 3.54e-03 14.2s
+  ep  31/100 loss 19.1641 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.49e-03 14.2s
+  ep  32/100 loss 19.0944 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 3.44e-03 14.2s
+  ep  33/100 loss 19.0573 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 3.40e-03 14.2s
+  ep  34/100 loss 19.0572 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 3.34e-03 14.2s
+  ep  35/100 loss 18.9842 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 3.29e-03 14.2s
+  ep  36/100 loss 18.9833 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 3.24e-03 14.2s
+  ep  37/100 loss 18.9360 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 3.18e-03 14.2s
+  ep  38/100 loss 18.9215 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 3.13e-03 14.2s
+  ep  39/100 loss 18.9018 feat_std 0.0317 (1/sqrt(d)=0.0510) lr 3.07e-03 14.2s
+  ep  40/100 loss 18.8677 feat_std 0.0319 (1/sqrt(d)=0.0510) lr 3.01e-03 14.2s
+  ep  41/100 loss 18.8368 feat_std 0.0320 (1/sqrt(d)=0.0510) lr 2.95e-03 14.2s
+  ep  42/100 loss 18.8062 feat_std 0.0321 (1/sqrt(d)=0.0510) lr 2.89e-03 14.2s
+  ep  43/100 loss 18.7461 feat_std 0.0323 (1/sqrt(d)=0.0510) lr 2.83e-03 14.2s
+  ep  44/100 loss 18.7365 feat_std 0.0324 (1/sqrt(d)=0.0510) lr 2.76e-03 14.2s
+  ep  45/100 loss 18.6933 feat_std 0.0325 (1/sqrt(d)=0.0510) lr 2.70e-03 14.2s
+  ep  46/100 loss 18.6743 feat_std 0.0326 (1/sqrt(d)=0.0510) lr 2.63e-03 14.2s
+  ep  47/100 loss 18.6653 feat_std 0.0327 (1/sqrt(d)=0.0510) lr 2.57e-03 14.2s
+  ep  48/100 loss 18.6113 feat_std 0.0328 (1/sqrt(d)=0.0510) lr 2.50e-03 14.2s
+  ep  49/100 loss 18.5912 feat_std 0.0328 (1/sqrt(d)=0.0510) lr 2.43e-03 14.2s
+  ep  50/100 loss 18.5415 feat_std 0.0329 (1/sqrt(d)=0.0510) lr 2.36e-03 14.2s
+  ep  51/100 loss 18.5533 feat_std 0.0331 (1/sqrt(d)=0.0510) lr 2.30e-03 14.2s
+  ep  52/100 loss 18.4828 feat_std 0.0332 (1/sqrt(d)=0.0510) lr 2.23e-03 14.2s
+  ep  53/100 loss 18.4771 feat_std 0.0333 (1/sqrt(d)=0.0510) lr 2.16e-03 14.2s
+  ep  54/100 loss 18.4378 feat_std 0.0333 (1/sqrt(d)=0.0510) lr 2.09e-03 14.2s
+  ep  55/100 loss 18.4393 feat_std 0.0334 (1/sqrt(d)=0.0510) lr 2.02e-03 14.2s
+  ep  56/100 loss 18.4014 feat_std 0.0336 (1/sqrt(d)=0.0510) lr 1.95e-03 14.2s
+  ep  57/100 loss 18.3621 feat_std 0.0336 (1/sqrt(d)=0.0510) lr 1.88e-03 14.2s
+  ep  58/100 loss 18.3358 feat_std 0.0339 (1/sqrt(d)=0.0510) lr 1.81e-03 14.2s
+  ep  59/100 loss 18.2929 feat_std 0.0339 (1/sqrt(d)=0.0510) lr 1.74e-03 14.2s
+  ep  60/100 loss 18.2801 feat_std 0.0340 (1/sqrt(d)=0.0510) lr 1.68e-03 14.1s
+  ep  61/100 loss 18.2190 feat_std 0.0341 (1/sqrt(d)=0.0510) lr 1.61e-03 14.0s
+  ep  62/100 loss 18.2465 feat_std 0.0341 (1/sqrt(d)=0.0510) lr 1.54e-03 13.9s
+  ep  63/100 loss 18.2170 feat_std 0.0341 (1/sqrt(d)=0.0510) lr 1.47e-03 13.9s
+  ep  64/100 loss 18.1726 feat_std 0.0342 (1/sqrt(d)=0.0510) lr 1.41e-03 13.9s
+  ep  65/100 loss 18.1406 feat_std 0.0342 (1/sqrt(d)=0.0510) lr 1.34e-03 13.9s
+  ep  66/100 loss 18.1108 feat_std 0.0343 (1/sqrt(d)=0.0510) lr 1.28e-03 13.9s
+  ep  67/100 loss 18.0691 feat_std 0.0344 (1/sqrt(d)=0.0510) lr 1.21e-03 14.0s
+  ep  68/100 loss 18.0549 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 1.15e-03 14.3s
+  ep  69/100 loss 18.0468 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 1.09e-03 14.3s
+  ep  70/100 loss 18.0405 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 1.03e-03 14.3s
+  ep  71/100 loss 18.0069 feat_std 0.0346 (1/sqrt(d)=0.0510) lr 9.71e-04 14.3s
+  ep  72/100 loss 17.9689 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 9.13e-04 14.3s
+  ep  73/100 loss 17.9650 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 8.56e-04 14.3s
+  ep  74/100 loss 17.9171 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 8.01e-04 14.3s
+  ep  75/100 loss 17.9007 feat_std 0.0347 (1/sqrt(d)=0.0510) lr 7.47e-04 14.4s
+  ep  76/100 loss 17.8787 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 6.95e-04 14.3s
+  ep  77/100 loss 17.8294 feat_std 0.0348 (1/sqrt(d)=0.0510) lr 6.45e-04 14.3s
+  ep  78/100 loss 17.8347 feat_std 0.0349 (1/sqrt(d)=0.0510) lr 5.96e-04 14.3s
+  ep  79/100 loss 17.8096 feat_std 0.0350 (1/sqrt(d)=0.0510) lr 5.49e-04 14.3s
+  ep  80/100 loss 17.7959 feat_std 0.0350 (1/sqrt(d)=0.0510) lr 5.03e-04 14.3s
+  ep  81/100 loss 17.7975 feat_std 0.0350 (1/sqrt(d)=0.0510) lr 4.60e-04 14.2s
+  ep  82/100 loss 17.7400 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 4.18e-04 14.2s
+  ep  83/100 loss 17.7397 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 3.79e-04 14.2s
+  ep  84/100 loss 17.7156 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 3.41e-04 14.2s
+  ep  85/100 loss 17.7032 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 3.05e-04 14.2s
+  ep  86/100 loss 17.7090 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 2.72e-04 14.2s
+  ep  87/100 loss 17.7217 feat_std 0.0351 (1/sqrt(d)=0.0510) lr 2.40e-04 14.2s
+  ep  88/100 loss 17.6684 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 2.11e-04 14.2s
+  ep  89/100 loss 17.6763 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 1.84e-04 14.2s
+  ep  90/100 loss 17.6606 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 1.59e-04 14.2s
+  ep  91/100 loss 17.6375 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 1.37e-04 14.2s
+  ep  92/100 loss 17.6018 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 1.17e-04 14.2s
+  ep  93/100 loss 17.6395 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 9.88e-05 14.2s
+  ep  94/100 loss 17.6031 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 8.33e-05 14.2s
+  ep  95/100 loss 17.6059 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 7.01e-05 14.2s
+  ep  96/100 loss 17.6189 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 5.93e-05 14.2s
+  ep  97/100 loss 17.5969 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 5.08e-05 14.2s
+  ep  98/100 loss 17.6102 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 4.48e-05 14.2s
+  ep  99/100 loss 17.6208 feat_std 0.0352 (1/sqrt(d)=0.0510) lr 4.12e-05 14.2s
+  ep 100/100 loss 17.5928 feat_std 0.0353 (1/sqrt(d)=0.0510) lr 4.00e-05 14.4s
+[done] B-L-s1: 23.7 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-L-s1: 20000 unlabeled imgs, 100 epochs x 78 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.6626 feat_std 0.0249 (1/sqrt(d)=0.0510) lr 4.05e-04 17.0s
+  ep   2/100 loss 0.5257 feat_std 0.0250 (1/sqrt(d)=0.0510) lr 8.05e-04 16.7s
+  ep   3/100 loss 0.4937 feat_std 0.0242 (1/sqrt(d)=0.0510) lr 1.21e-03 16.8s
+  ep   4/100 loss 0.4676 feat_std 0.0232 (1/sqrt(d)=0.0510) lr 1.61e-03 16.8s
+  ep   5/100 loss 0.4431 feat_std 0.0227 (1/sqrt(d)=0.0510) lr 2.01e-03 16.8s
+  ep   6/100 loss 0.4203 feat_std 0.0227 (1/sqrt(d)=0.0510) lr 2.41e-03 16.9s
+  ep   7/100 loss 0.3996 feat_std 0.0230 (1/sqrt(d)=0.0510) lr 2.81e-03 16.9s
+  ep   8/100 loss 0.3834 feat_std 0.0235 (1/sqrt(d)=0.0510) lr 3.21e-03 16.9s
+  ep   9/100 loss 0.3689 feat_std 0.0242 (1/sqrt(d)=0.0510) lr 3.61e-03 16.9s
+  ep  10/100 loss 0.3564 feat_std 0.0251 (1/sqrt(d)=0.0510) lr 4.00e-03 16.8s
+  ep  11/100 loss 0.3426 feat_std 0.0258 (1/sqrt(d)=0.0510) lr 4.00e-03 16.8s
+  ep  12/100 loss 0.3313 feat_std 0.0265 (1/sqrt(d)=0.0510) lr 4.00e-03 17.0s
+  ep  13/100 loss 0.3191 feat_std 0.0273 (1/sqrt(d)=0.0510) lr 3.99e-03 17.1s
+  ep  14/100 loss 0.3093 feat_std 0.0279 (1/sqrt(d)=0.0510) lr 3.98e-03 17.0s
+  ep  15/100 loss 0.2995 feat_std 0.0283 (1/sqrt(d)=0.0510) lr 3.97e-03 16.8s
+  ep  16/100 loss 0.2911 feat_std 0.0287 (1/sqrt(d)=0.0510) lr 3.96e-03 16.8s
+  ep  17/100 loss 0.2839 feat_std 0.0289 (1/sqrt(d)=0.0510) lr 3.94e-03 16.8s
+  ep  18/100 loss 0.2777 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 3.92e-03 16.8s
+  ep  19/100 loss 0.2712 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 3.90e-03 16.8s
+  ep  20/100 loss 0.2646 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.88e-03 16.9s
+  ep  21/100 loss 0.2604 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 3.86e-03 16.8s
+  ep  22/100 loss 0.2531 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 3.83e-03 16.8s
+  ep  23/100 loss 0.2490 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.80e-03 16.8s
+  ep  24/100 loss 0.2447 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.77e-03 16.8s
+  ep  25/100 loss 0.2404 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.73e-03 16.8s
+  ep  26/100 loss 0.2357 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.70e-03 16.7s
+  ep  27/100 loss 0.2328 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.66e-03 16.8s
+  ep  28/100 loss 0.2294 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.62e-03 16.8s
+  ep  29/100 loss 0.2264 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.58e-03 16.7s
+  ep  30/100 loss 0.2222 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.54e-03 16.7s
+  ep  31/100 loss 0.2197 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.49e-03 16.9s
+  ep  32/100 loss 0.2164 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.44e-03 17.2s
+  ep  33/100 loss 0.2140 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.40e-03 17.0s
+  ep  34/100 loss 0.2117 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.34e-03 16.8s
+  ep  35/100 loss 0.2093 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.29e-03 16.8s
+  ep  36/100 loss 0.2066 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.24e-03 16.7s
+  ep  37/100 loss 0.2046 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.18e-03 16.8s
+  ep  38/100 loss 0.2027 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.13e-03 16.7s
+  ep  39/100 loss 0.2010 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.07e-03 16.8s
+  ep  40/100 loss 0.1988 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.01e-03 16.7s
+  ep  41/100 loss 0.1968 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.95e-03 16.7s
+  ep  42/100 loss 0.1949 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.89e-03 16.7s
+  ep  43/100 loss 0.1935 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.83e-03 16.7s
+  ep  44/100 loss 0.1915 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.76e-03 16.7s
+  ep  45/100 loss 0.1902 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.70e-03 16.8s
+  ep  46/100 loss 0.1882 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.63e-03 16.7s
+  ep  47/100 loss 0.1868 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.57e-03 16.8s
+  ep  48/100 loss 0.1856 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.50e-03 16.7s
+  ep  49/100 loss 0.1838 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.43e-03 16.7s
+  ep  50/100 loss 0.1809 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.36e-03 16.8s
+  ep  51/100 loss 0.1801 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 2.30e-03 16.7s
+  ep  52/100 loss 0.1789 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.23e-03 16.8s
+  ep  53/100 loss 0.1775 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.16e-03 16.8s
+  ep  54/100 loss 0.1764 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 2.09e-03 16.8s
+  ep  55/100 loss 0.1752 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 2.02e-03 16.8s
+  ep  56/100 loss 0.1731 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.95e-03 16.8s
+  ep  57/100 loss 0.1724 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.88e-03 16.8s
+  ep  58/100 loss 0.1704 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.81e-03 16.7s
+  ep  59/100 loss 0.1701 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.74e-03 17.0s
+  ep  60/100 loss 0.1689 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.68e-03 16.9s
+  ep  61/100 loss 0.1675 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.61e-03 16.8s
+  ep  62/100 loss 0.1663 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.54e-03 16.8s
+  ep  63/100 loss 0.1651 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 1.47e-03 16.8s
+  ep  64/100 loss 0.1636 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 1.41e-03 16.8s
+  ep  65/100 loss 0.1624 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 1.34e-03 16.7s
+  ep  66/100 loss 0.1615 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 1.28e-03 16.7s
+  ep  67/100 loss 0.1604 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 1.21e-03 16.7s
+  ep  68/100 loss 0.1593 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 1.15e-03 16.8s
+  ep  69/100 loss 0.1596 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 1.09e-03 16.7s
+  ep  70/100 loss 0.1571 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 1.03e-03 16.7s
+  ep  71/100 loss 0.1566 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 9.71e-04 16.7s
+  ep  72/100 loss 0.1556 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 9.13e-04 16.8s
+  ep  73/100 loss 0.1545 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 8.56e-04 16.8s
+  ep  74/100 loss 0.1535 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 8.01e-04 16.7s
+  ep  75/100 loss 0.1532 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 7.47e-04 16.7s
+  ep  76/100 loss 0.1523 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 6.95e-04 16.7s
+  ep  77/100 loss 0.1515 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 6.45e-04 16.7s
+  ep  78/100 loss 0.1505 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 5.96e-04 16.7s
+  ep  79/100 loss 0.1501 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 5.49e-04 16.7s
+  ep  80/100 loss 0.1495 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 5.03e-04 16.7s
+  ep  81/100 loss 0.1489 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 4.60e-04 16.8s
+  ep  82/100 loss 0.1477 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 4.18e-04 16.8s
+  ep  83/100 loss 0.1474 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.79e-04 16.7s
+  ep  84/100 loss 0.1470 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.41e-04 16.7s
+  ep  85/100 loss 0.1459 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.05e-04 16.8s
+  ep  86/100 loss 0.1456 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 2.72e-04 16.8s
+  ep  87/100 loss 0.1453 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 2.40e-04 17.1s
+  ep  88/100 loss 0.1445 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 2.11e-04 16.6s
+  ep  89/100 loss 0.1444 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 1.84e-04 16.5s
+  ep  90/100 loss 0.1443 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 1.59e-04 16.5s
+  ep  91/100 loss 0.1435 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 1.37e-04 16.5s
+  ep  92/100 loss 0.1435 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 1.17e-04 16.5s
+  ep  93/100 loss 0.1433 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 9.88e-05 16.5s
+  ep  94/100 loss 0.1429 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 8.33e-05 16.5s
+  ep  95/100 loss 0.1434 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 7.01e-05 16.6s
+  ep  96/100 loss 0.1430 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 5.93e-05 16.5s
+  ep  97/100 loss 0.1420 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 5.08e-05 16.7s
+  ep  98/100 loss 0.1424 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 4.48e-05 16.8s
+  ep  99/100 loss 0.1424 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 4.12e-05 16.5s
+  ep 100/100 loss 0.1421 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 4.00e-05 16.5s
+[done] C-L-s1: 27.9 min (teacher forward 16.5 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s0-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 22.1769 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 4.10e-04 4.2s
+  ep   2/100 loss 21.4989 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 8.10e-04 3.9s
+  ep   3/100 loss 21.3843 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.21e-03 3.9s
+  ep   4/100 loss 21.3062 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.61e-03 3.9s
+  ep   5/100 loss 21.2639 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.01e-03 3.9s
+  ep   6/100 loss 21.2009 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.41e-03 3.9s
+  ep   7/100 loss 21.1265 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 2.81e-03 3.9s
+  ep   8/100 loss 21.0466 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.21e-03 3.9s
+  ep   9/100 loss 21.0485 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.61e-03 3.9s
+  ep  10/100 loss 20.9854 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  11/100 loss 20.9354 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  12/100 loss 20.8351 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  13/100 loss 20.7902 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.99e-03 3.9s
+  ep  14/100 loss 20.7270 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.98e-03 3.9s
+  ep  15/100 loss 20.6344 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.97e-03 3.9s
+  ep  16/100 loss 20.5715 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.96e-03 3.9s
+  ep  17/100 loss 20.5495 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.94e-03 3.9s
+  ep  18/100 loss 20.4688 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.92e-03 3.9s
+  ep  19/100 loss 20.4019 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.90e-03 3.9s
+  ep  20/100 loss 20.3784 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.88e-03 3.9s
+  ep  21/100 loss 20.3436 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.86e-03 3.9s
+  ep  22/100 loss 20.3226 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.83e-03 3.9s
+  ep  23/100 loss 20.2685 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.80e-03 3.9s
+  ep  24/100 loss 20.2501 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.77e-03 3.9s
+  ep  25/100 loss 20.2060 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.73e-03 3.9s
+  ep  26/100 loss 20.1457 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.70e-03 3.9s
+  ep  27/100 loss 20.0909 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.66e-03 3.9s
+  ep  28/100 loss 20.0808 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.62e-03 3.9s
+  ep  29/100 loss 20.0102 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.58e-03 3.9s
+  ep  30/100 loss 20.0050 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.54e-03 3.9s
+  ep  31/100 loss 19.9361 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.49e-03 3.9s
+  ep  32/100 loss 19.9580 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.44e-03 3.9s
+  ep  33/100 loss 19.8828 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.40e-03 3.9s
+  ep  34/100 loss 19.8619 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.34e-03 3.9s
+  ep  35/100 loss 19.8252 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.29e-03 3.9s
+  ep  36/100 loss 19.8089 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.24e-03 3.9s
+  ep  37/100 loss 19.7821 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.18e-03 3.9s
+  ep  38/100 loss 19.7622 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.13e-03 3.9s
+  ep  39/100 loss 19.7164 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.07e-03 3.9s
+  ep  40/100 loss 19.6812 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.01e-03 3.9s
+  ep  41/100 loss 19.6898 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 2.95e-03 3.9s
+  ep  42/100 loss 19.6808 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.89e-03 3.9s
+  ep  43/100 loss 19.6392 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 2.83e-03 3.9s
+  ep  44/100 loss 19.6164 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 2.76e-03 3.9s
+  ep  45/100 loss 19.5992 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 2.70e-03 3.9s
+  ep  46/100 loss 19.5368 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 2.63e-03 3.9s
+  ep  47/100 loss 19.5377 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 2.57e-03 3.9s
+  ep  48/100 loss 19.4707 feat_std 0.0397 (1/sqrt(d)=0.0722) lr 2.50e-03 3.9s
+  ep  49/100 loss 19.4770 feat_std 0.0398 (1/sqrt(d)=0.0722) lr 2.43e-03 3.9s
+  ep  50/100 loss 19.4483 feat_std 0.0399 (1/sqrt(d)=0.0722) lr 2.36e-03 3.9s
+  ep  51/100 loss 19.4163 feat_std 0.0398 (1/sqrt(d)=0.0722) lr 2.30e-03 3.9s
+  ep  52/100 loss 19.4032 feat_std 0.0399 (1/sqrt(d)=0.0722) lr 2.23e-03 3.9s
+  ep  53/100 loss 19.3890 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 2.16e-03 3.9s
+  ep  54/100 loss 19.3286 feat_std 0.0402 (1/sqrt(d)=0.0722) lr 2.09e-03 3.9s
+  ep  55/100 loss 19.3140 feat_std 0.0402 (1/sqrt(d)=0.0722) lr 2.02e-03 3.9s
+  ep  56/100 loss 19.2915 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 1.95e-03 3.9s
+  ep  57/100 loss 19.2632 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 1.88e-03 3.9s
+  ep  58/100 loss 19.2646 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 1.81e-03 3.9s
+  ep  59/100 loss 19.2375 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 1.74e-03 3.9s
+  ep  60/100 loss 19.2606 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 1.68e-03 3.9s
+  ep  61/100 loss 19.2154 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 1.61e-03 3.9s
+  ep  62/100 loss 19.1945 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 1.54e-03 3.9s
+  ep  63/100 loss 19.1693 feat_std 0.0408 (1/sqrt(d)=0.0722) lr 1.47e-03 3.9s
+  ep  64/100 loss 19.1321 feat_std 0.0408 (1/sqrt(d)=0.0722) lr 1.41e-03 3.9s
+  ep  65/100 loss 19.1181 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 1.34e-03 3.9s
+  ep  66/100 loss 19.1015 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 1.28e-03 3.9s
+  ep  67/100 loss 19.0774 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.21e-03 3.9s
+  ep  68/100 loss 19.0589 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.15e-03 3.9s
+  ep  69/100 loss 19.0595 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 1.09e-03 3.9s
+  ep  70/100 loss 19.0166 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.03e-03 3.9s
+  ep  71/100 loss 18.9903 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 9.71e-04 3.9s
+  ep  72/100 loss 19.0015 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 9.13e-04 3.9s
+  ep  73/100 loss 18.9489 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 8.56e-04 3.9s
+  ep  74/100 loss 18.9365 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 8.01e-04 4.0s
+  ep  75/100 loss 18.9309 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 7.47e-04 4.0s
+  ep  76/100 loss 18.8946 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 6.95e-04 4.0s
+  ep  77/100 loss 18.8642 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 6.45e-04 4.0s
+  ep  78/100 loss 18.8458 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 5.96e-04 4.0s
+  ep  79/100 loss 18.8688 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 5.49e-04 3.9s
+  ep  80/100 loss 18.8322 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 5.03e-04 3.9s
+  ep  81/100 loss 18.8553 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 4.60e-04 4.0s
+  ep  82/100 loss 18.8423 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.18e-04 3.9s
+  ep  83/100 loss 18.8299 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.79e-04 3.9s
+  ep  84/100 loss 18.7901 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 3.41e-04 4.0s
+  ep  85/100 loss 18.7893 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.05e-04 4.0s
+  ep  86/100 loss 18.8012 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 2.72e-04 4.1s
+  ep  87/100 loss 18.7522 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 2.40e-04 4.1s
+  ep  88/100 loss 18.7313 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 2.11e-04 4.0s
+  ep  89/100 loss 18.7204 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.84e-04 4.0s
+  ep  90/100 loss 18.7100 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.59e-04 4.0s
+  ep  91/100 loss 18.6869 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 1.37e-04 4.0s
+  ep  92/100 loss 18.6999 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 1.17e-04 4.0s
+  ep  93/100 loss 18.7179 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 9.88e-05 4.0s
+  ep  94/100 loss 18.7312 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 8.33e-05 3.9s
+  ep  95/100 loss 18.6933 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 7.01e-05 3.9s
+  ep  96/100 loss 18.7020 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 5.93e-05 3.9s
+  ep  97/100 loss 18.7204 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 5.08e-05 3.9s
+  ep  98/100 loss 18.6743 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.48e-05 3.9s
+  ep  99/100 loss 18.7175 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.12e-05 3.9s
+  ep 100/100 loss 18.6833 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 4.00e-05 3.9s
+[done] B-S-s0-data50: 6.6 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s0-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.7198 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.10e-04 7.1s
+  ep   2/100 loss 0.5560 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 8.10e-04 6.7s
+  ep   3/100 loss 0.5290 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 1.21e-03 6.7s
+  ep   4/100 loss 0.5105 feat_std 0.0353 (1/sqrt(d)=0.0722) lr 1.61e-03 6.7s
+  ep   5/100 loss 0.4959 feat_std 0.0348 (1/sqrt(d)=0.0722) lr 2.01e-03 6.7s
+  ep   6/100 loss 0.4785 feat_std 0.0334 (1/sqrt(d)=0.0722) lr 2.41e-03 6.7s
+  ep   7/100 loss 0.4629 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 2.81e-03 6.7s
+  ep   8/100 loss 0.4509 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 3.21e-03 6.7s
+  ep   9/100 loss 0.4368 feat_std 0.0333 (1/sqrt(d)=0.0722) lr 3.61e-03 6.7s
+  ep  10/100 loss 0.4264 feat_std 0.0337 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  11/100 loss 0.4173 feat_std 0.0340 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  12/100 loss 0.4052 feat_std 0.0341 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  13/100 loss 0.3955 feat_std 0.0344 (1/sqrt(d)=0.0722) lr 3.99e-03 6.7s
+  ep  14/100 loss 0.3877 feat_std 0.0349 (1/sqrt(d)=0.0722) lr 3.98e-03 6.7s
+  ep  15/100 loss 0.3797 feat_std 0.0352 (1/sqrt(d)=0.0722) lr 3.97e-03 6.7s
+  ep  16/100 loss 0.3736 feat_std 0.0355 (1/sqrt(d)=0.0722) lr 3.96e-03 6.7s
+  ep  17/100 loss 0.3657 feat_std 0.0355 (1/sqrt(d)=0.0722) lr 3.94e-03 6.7s
+  ep  18/100 loss 0.3599 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 3.92e-03 6.7s
+  ep  19/100 loss 0.3529 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 3.90e-03 6.7s
+  ep  20/100 loss 0.3474 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.88e-03 6.7s
+  ep  21/100 loss 0.3445 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 3.86e-03 6.7s
+  ep  22/100 loss 0.3380 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 3.83e-03 6.7s
+  ep  23/100 loss 0.3343 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 3.80e-03 6.7s
+  ep  24/100 loss 0.3291 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 3.77e-03 6.7s
+  ep  25/100 loss 0.3256 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 3.73e-03 6.7s
+  ep  26/100 loss 0.3209 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 3.70e-03 6.7s
+  ep  27/100 loss 0.3169 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 3.66e-03 6.7s
+  ep  28/100 loss 0.3136 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 3.62e-03 6.7s
+  ep  29/100 loss 0.3096 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 3.58e-03 6.7s
+  ep  30/100 loss 0.3065 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 3.54e-03 6.7s
+  ep  31/100 loss 0.3032 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 3.49e-03 6.7s
+  ep  32/100 loss 0.2995 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 3.44e-03 6.7s
+  ep  33/100 loss 0.2964 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.40e-03 6.7s
+  ep  34/100 loss 0.2936 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.34e-03 6.7s
+  ep  35/100 loss 0.2903 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.29e-03 6.7s
+  ep  36/100 loss 0.2870 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.24e-03 6.7s
+  ep  37/100 loss 0.2842 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 3.18e-03 6.7s
+  ep  38/100 loss 0.2814 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 3.13e-03 6.7s
+  ep  39/100 loss 0.2807 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.07e-03 6.7s
+  ep  40/100 loss 0.2772 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.01e-03 6.7s
+  ep  41/100 loss 0.2759 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.95e-03 6.7s
+  ep  42/100 loss 0.2726 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.89e-03 6.7s
+  ep  43/100 loss 0.2705 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.83e-03 6.7s
+  ep  44/100 loss 0.2679 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.76e-03 6.7s
+  ep  45/100 loss 0.2661 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.70e-03 6.7s
+  ep  46/100 loss 0.2647 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.63e-03 6.7s
+  ep  47/100 loss 0.2622 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.57e-03 6.7s
+  ep  48/100 loss 0.2619 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.50e-03 6.7s
+  ep  49/100 loss 0.2595 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.43e-03 6.7s
+  ep  50/100 loss 0.2564 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.36e-03 6.7s
+  ep  51/100 loss 0.2546 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.30e-03 6.7s
+  ep  52/100 loss 0.2531 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.23e-03 6.7s
+  ep  53/100 loss 0.2492 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.16e-03 6.7s
+  ep  54/100 loss 0.2490 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 2.09e-03 6.7s
+  ep  55/100 loss 0.2476 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 2.02e-03 6.7s
+  ep  56/100 loss 0.2450 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 1.95e-03 6.7s
+  ep  57/100 loss 0.2435 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 1.88e-03 6.7s
+  ep  58/100 loss 0.2406 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 1.81e-03 6.7s
+  ep  59/100 loss 0.2391 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.74e-03 6.7s
+  ep  60/100 loss 0.2385 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.68e-03 6.7s
+  ep  61/100 loss 0.2349 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.61e-03 6.7s
+  ep  62/100 loss 0.2366 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.54e-03 6.7s
+  ep  63/100 loss 0.2349 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.47e-03 6.7s
+  ep  64/100 loss 0.2340 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 1.41e-03 6.7s
+  ep  65/100 loss 0.2314 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.34e-03 6.7s
+  ep  66/100 loss 0.2303 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.28e-03 6.7s
+  ep  67/100 loss 0.2288 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.21e-03 6.7s
+  ep  68/100 loss 0.2281 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.15e-03 6.7s
+  ep  69/100 loss 0.2278 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.09e-03 6.7s
+  ep  70/100 loss 0.2257 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.03e-03 6.7s
+  ep  71/100 loss 0.2259 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 9.71e-04 6.7s
+  ep  72/100 loss 0.2252 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 9.13e-04 6.7s
+  ep  73/100 loss 0.2226 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 8.56e-04 6.7s
+  ep  74/100 loss 0.2216 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 8.01e-04 6.7s
+  ep  75/100 loss 0.2200 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 7.47e-04 6.7s
+  ep  76/100 loss 0.2188 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 6.95e-04 6.7s
+  ep  77/100 loss 0.2181 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 6.45e-04 6.7s
+  ep  78/100 loss 0.2174 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 5.96e-04 6.7s
+  ep  79/100 loss 0.2174 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 5.49e-04 6.7s
+  ep  80/100 loss 0.2160 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 5.03e-04 6.7s
+  ep  81/100 loss 0.2150 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 4.60e-04 6.7s
+  ep  82/100 loss 0.2141 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 4.18e-04 6.7s
+  ep  83/100 loss 0.2147 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 3.79e-04 6.7s
+  ep  84/100 loss 0.2139 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 3.41e-04 6.7s
+  ep  85/100 loss 0.2136 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 3.05e-04 6.7s
+  ep  86/100 loss 0.2113 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 2.72e-04 6.7s
+  ep  87/100 loss 0.2128 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.40e-04 6.7s
+  ep  88/100 loss 0.2116 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 2.11e-04 6.7s
+  ep  89/100 loss 0.2105 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.84e-04 6.7s
+  ep  90/100 loss 0.2102 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.59e-04 6.7s
+  ep  91/100 loss 0.2102 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 1.37e-04 6.7s
+  ep  92/100 loss 0.2095 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 1.17e-04 6.7s
+  ep  93/100 loss 0.2093 feat_std 0.0371 (1/sqrt(d)=0.0722) lr 9.88e-05 6.7s
+  ep  94/100 loss 0.2096 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 8.33e-05 6.7s
+  ep  95/100 loss 0.2082 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 7.01e-05 6.7s
+  ep  96/100 loss 0.2084 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 5.93e-05 6.7s
+  ep  97/100 loss 0.2081 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 5.08e-05 6.7s
+  ep  98/100 loss 0.2082 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 4.48e-05 6.7s
+  ep  99/100 loss 0.2095 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 4.12e-05 6.7s
+  ep 100/100 loss 0.2084 feat_std 0.0370 (1/sqrt(d)=0.0722) lr 4.00e-05 6.7s
+[done] C-S-s0-data50: 11.2 min (teacher forward 8.1 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s1-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 22.4206 feat_std 0.0352 (1/sqrt(d)=0.0722) lr 4.10e-04 4.2s
+  ep   2/100 loss 21.4738 feat_std 0.0356 (1/sqrt(d)=0.0722) lr 8.10e-04 3.9s
+  ep   3/100 loss 21.3828 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 1.21e-03 3.8s
+  ep   4/100 loss 21.2974 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 1.61e-03 3.8s
+  ep   5/100 loss 21.1914 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 2.01e-03 3.8s
+  ep   6/100 loss 21.1423 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.41e-03 3.8s
+  ep   7/100 loss 21.0699 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 2.81e-03 3.9s
+  ep   8/100 loss 21.0332 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.21e-03 3.9s
+  ep   9/100 loss 20.9558 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.61e-03 3.9s
+  ep  10/100 loss 20.9248 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  11/100 loss 20.8680 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  12/100 loss 20.7824 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  13/100 loss 20.6922 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.99e-03 3.9s
+  ep  14/100 loss 20.6530 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.98e-03 3.8s
+  ep  15/100 loss 20.6057 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.97e-03 3.9s
+  ep  16/100 loss 20.5320 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.96e-03 3.9s
+  ep  17/100 loss 20.4792 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.94e-03 3.9s
+  ep  18/100 loss 20.4597 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.92e-03 3.9s
+  ep  19/100 loss 20.4109 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.90e-03 3.9s
+  ep  20/100 loss 20.3381 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.88e-03 3.9s
+  ep  21/100 loss 20.3236 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.86e-03 3.9s
+  ep  22/100 loss 20.2663 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.83e-03 3.9s
+  ep  23/100 loss 20.2126 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.80e-03 3.9s
+  ep  24/100 loss 20.1750 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.77e-03 3.9s
+  ep  25/100 loss 20.1301 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.73e-03 3.9s
+  ep  26/100 loss 20.0963 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.70e-03 3.9s
+  ep  27/100 loss 20.0344 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.66e-03 3.8s
+  ep  28/100 loss 20.0181 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.62e-03 3.8s
+  ep  29/100 loss 19.9510 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.58e-03 3.9s
+  ep  30/100 loss 19.9172 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.54e-03 3.9s
+  ep  31/100 loss 19.9183 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.49e-03 3.9s
+  ep  32/100 loss 19.8562 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.44e-03 3.9s
+  ep  33/100 loss 19.8450 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.40e-03 3.9s
+  ep  34/100 loss 19.7916 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.34e-03 3.9s
+  ep  35/100 loss 19.7744 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.29e-03 3.8s
+  ep  36/100 loss 19.7136 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.24e-03 3.8s
+  ep  37/100 loss 19.7136 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 3.18e-03 3.9s
+  ep  38/100 loss 19.6630 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.13e-03 3.9s
+  ep  39/100 loss 19.6189 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.07e-03 3.9s
+  ep  40/100 loss 19.6407 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.01e-03 3.9s
+  ep  41/100 loss 19.5972 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 2.95e-03 3.9s
+  ep  42/100 loss 19.5774 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 2.89e-03 3.9s
+  ep  43/100 loss 19.5057 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 2.83e-03 3.9s
+  ep  44/100 loss 19.5239 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 2.76e-03 3.9s
+  ep  45/100 loss 19.5026 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 2.70e-03 3.9s
+  ep  46/100 loss 19.4709 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 2.63e-03 3.9s
+  ep  47/100 loss 19.4476 feat_std 0.0398 (1/sqrt(d)=0.0722) lr 2.57e-03 3.9s
+  ep  48/100 loss 19.4084 feat_std 0.0399 (1/sqrt(d)=0.0722) lr 2.50e-03 3.9s
+  ep  49/100 loss 19.3495 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 2.43e-03 3.9s
+  ep  50/100 loss 19.3810 feat_std 0.0401 (1/sqrt(d)=0.0722) lr 2.36e-03 3.8s
+  ep  51/100 loss 19.3456 feat_std 0.0402 (1/sqrt(d)=0.0722) lr 2.30e-03 3.9s
+  ep  52/100 loss 19.2964 feat_std 0.0403 (1/sqrt(d)=0.0722) lr 2.23e-03 3.9s
+  ep  53/100 loss 19.3123 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 2.16e-03 3.9s
+  ep  54/100 loss 19.3035 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 2.09e-03 3.9s
+  ep  55/100 loss 19.2470 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 2.02e-03 3.8s
+  ep  56/100 loss 19.2176 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 1.95e-03 3.9s
+  ep  57/100 loss 19.1870 feat_std 0.0404 (1/sqrt(d)=0.0722) lr 1.88e-03 3.9s
+  ep  58/100 loss 19.1935 feat_std 0.0406 (1/sqrt(d)=0.0722) lr 1.81e-03 3.8s
+  ep  59/100 loss 19.1686 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 1.74e-03 3.9s
+  ep  60/100 loss 19.1468 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 1.68e-03 3.9s
+  ep  61/100 loss 19.1210 feat_std 0.0408 (1/sqrt(d)=0.0722) lr 1.61e-03 3.8s
+  ep  62/100 loss 19.0768 feat_std 0.0408 (1/sqrt(d)=0.0722) lr 1.54e-03 3.8s
+  ep  63/100 loss 19.0465 feat_std 0.0408 (1/sqrt(d)=0.0722) lr 1.47e-03 3.9s
+  ep  64/100 loss 19.0446 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.41e-03 3.9s
+  ep  65/100 loss 19.0141 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.34e-03 3.9s
+  ep  66/100 loss 18.9826 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 1.28e-03 3.9s
+  ep  67/100 loss 18.9770 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 1.21e-03 3.9s
+  ep  68/100 loss 18.9597 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 1.15e-03 3.9s
+  ep  69/100 loss 18.9282 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 1.09e-03 3.9s
+  ep  70/100 loss 18.9108 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 1.03e-03 3.9s
+  ep  71/100 loss 18.8890 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 9.71e-04 3.9s
+  ep  72/100 loss 18.9018 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 9.13e-04 3.9s
+  ep  73/100 loss 18.8717 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 8.56e-04 3.9s
+  ep  74/100 loss 18.8181 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 8.01e-04 3.8s
+  ep  75/100 loss 18.8273 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 7.47e-04 3.9s
+  ep  76/100 loss 18.8022 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 6.95e-04 3.9s
+  ep  77/100 loss 18.7931 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 6.45e-04 3.9s
+  ep  78/100 loss 18.8018 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 5.96e-04 3.9s
+  ep  79/100 loss 18.7550 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 5.49e-04 3.9s
+  ep  80/100 loss 18.7576 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 5.03e-04 3.8s
+  ep  81/100 loss 18.7596 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.60e-04 3.8s
+  ep  82/100 loss 18.7281 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.18e-04 3.9s
+  ep  83/100 loss 18.7019 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.79e-04 3.9s
+  ep  84/100 loss 18.6706 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.41e-04 3.9s
+  ep  85/100 loss 18.6853 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 3.05e-04 3.9s
+  ep  86/100 loss 18.6586 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 2.72e-04 3.9s
+  ep  87/100 loss 18.6417 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 2.40e-04 3.9s
+  ep  88/100 loss 18.6225 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 2.11e-04 3.9s
+  ep  89/100 loss 18.6157 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.84e-04 3.9s
+  ep  90/100 loss 18.6538 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.59e-04 3.9s
+  ep  91/100 loss 18.6133 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.37e-04 3.9s
+  ep  92/100 loss 18.6354 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 1.17e-04 3.8s
+  ep  93/100 loss 18.6140 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 9.88e-05 3.9s
+  ep  94/100 loss 18.6077 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 8.33e-05 3.8s
+  ep  95/100 loss 18.6542 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 7.01e-05 3.8s
+  ep  96/100 loss 18.5801 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 5.93e-05 3.9s
+  ep  97/100 loss 18.6016 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 5.08e-05 3.8s
+  ep  98/100 loss 18.5956 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 4.48e-05 3.9s
+  ep  99/100 loss 18.6174 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 4.12e-05 3.8s
+  ep 100/100 loss 18.5689 feat_std 0.0415 (1/sqrt(d)=0.0722) lr 4.00e-05 3.9s
+[done] B-S-s1-data50: 6.4 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s1-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.7162 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.10e-04 7.0s
+  ep   2/100 loss 0.5543 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 8.10e-04 6.7s
+  ep   3/100 loss 0.5262 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 1.21e-03 6.7s
+  ep   4/100 loss 0.5102 feat_std 0.0351 (1/sqrt(d)=0.0722) lr 1.61e-03 6.6s
+  ep   5/100 loss 0.4919 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 2.01e-03 6.7s
+  ep   6/100 loss 0.4801 feat_std 0.0337 (1/sqrt(d)=0.0722) lr 2.41e-03 6.7s
+  ep   7/100 loss 0.4654 feat_std 0.0334 (1/sqrt(d)=0.0722) lr 2.81e-03 6.7s
+  ep   8/100 loss 0.4530 feat_std 0.0332 (1/sqrt(d)=0.0722) lr 3.21e-03 6.7s
+  ep   9/100 loss 0.4394 feat_std 0.0333 (1/sqrt(d)=0.0722) lr 3.61e-03 6.7s
+  ep  10/100 loss 0.4293 feat_std 0.0336 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  11/100 loss 0.4158 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  12/100 loss 0.4042 feat_std 0.0350 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  13/100 loss 0.3946 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 3.99e-03 6.7s
+  ep  14/100 loss 0.3869 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 3.98e-03 6.7s
+  ep  15/100 loss 0.3770 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 3.97e-03 6.7s
+  ep  16/100 loss 0.3715 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 3.96e-03 6.7s
+  ep  17/100 loss 0.3676 feat_std 0.0369 (1/sqrt(d)=0.0722) lr 3.94e-03 6.7s
+  ep  18/100 loss 0.3625 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.92e-03 6.7s
+  ep  19/100 loss 0.3525 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.90e-03 6.7s
+  ep  20/100 loss 0.3495 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.88e-03 6.7s
+  ep  21/100 loss 0.3428 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.86e-03 6.7s
+  ep  22/100 loss 0.3392 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.83e-03 6.7s
+  ep  23/100 loss 0.3334 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.80e-03 6.7s
+  ep  24/100 loss 0.3295 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.77e-03 6.7s
+  ep  25/100 loss 0.3260 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 3.73e-03 6.7s
+  ep  26/100 loss 0.3235 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.70e-03 6.7s
+  ep  27/100 loss 0.3203 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.66e-03 6.7s
+  ep  28/100 loss 0.3175 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.62e-03 6.7s
+  ep  29/100 loss 0.3127 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.58e-03 6.7s
+  ep  30/100 loss 0.3080 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 3.54e-03 6.7s
+  ep  31/100 loss 0.3055 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.49e-03 6.7s
+  ep  32/100 loss 0.3026 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 3.44e-03 6.7s
+  ep  33/100 loss 0.2980 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.40e-03 6.7s
+  ep  34/100 loss 0.2953 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 3.34e-03 6.7s
+  ep  35/100 loss 0.2929 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.29e-03 6.7s
+  ep  36/100 loss 0.2914 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 3.24e-03 6.7s
+  ep  37/100 loss 0.2873 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 3.18e-03 6.7s
+  ep  38/100 loss 0.2858 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.13e-03 6.7s
+  ep  39/100 loss 0.2809 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.07e-03 6.7s
+  ep  40/100 loss 0.2810 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.01e-03 6.7s
+  ep  41/100 loss 0.2782 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 2.95e-03 6.7s
+  ep  42/100 loss 0.2747 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 2.89e-03 6.7s
+  ep  43/100 loss 0.2722 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 2.83e-03 6.7s
+  ep  44/100 loss 0.2697 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 2.76e-03 6.7s
+  ep  45/100 loss 0.2680 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.70e-03 6.7s
+  ep  46/100 loss 0.2653 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.63e-03 6.7s
+  ep  47/100 loss 0.2640 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.57e-03 6.7s
+  ep  48/100 loss 0.2618 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 2.50e-03 6.7s
+  ep  49/100 loss 0.2609 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 2.43e-03 6.7s
+  ep  50/100 loss 0.2568 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.36e-03 6.7s
+  ep  51/100 loss 0.2553 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 2.30e-03 6.7s
+  ep  52/100 loss 0.2523 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.23e-03 6.7s
+  ep  53/100 loss 0.2525 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 2.16e-03 6.7s
+  ep  54/100 loss 0.2503 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.09e-03 6.7s
+  ep  55/100 loss 0.2489 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.02e-03 6.7s
+  ep  56/100 loss 0.2484 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 1.95e-03 6.7s
+  ep  57/100 loss 0.2453 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 1.88e-03 6.7s
+  ep  58/100 loss 0.2431 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 1.81e-03 6.7s
+  ep  59/100 loss 0.2415 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 1.74e-03 6.7s
+  ep  60/100 loss 0.2400 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 1.68e-03 6.7s
+  ep  61/100 loss 0.2376 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 1.61e-03 6.7s
+  ep  62/100 loss 0.2370 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 1.54e-03 6.7s
+  ep  63/100 loss 0.2361 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.47e-03 6.7s
+  ep  64/100 loss 0.2348 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.41e-03 6.7s
+  ep  65/100 loss 0.2337 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.34e-03 6.7s
+  ep  66/100 loss 0.2326 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.28e-03 6.7s
+  ep  67/100 loss 0.2305 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.21e-03 6.7s
+  ep  68/100 loss 0.2295 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.15e-03 6.7s
+  ep  69/100 loss 0.2276 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.09e-03 6.7s
+  ep  70/100 loss 0.2257 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.03e-03 6.7s
+  ep  71/100 loss 0.2255 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 9.71e-04 6.7s
+  ep  72/100 loss 0.2246 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 9.13e-04 6.7s
+  ep  73/100 loss 0.2228 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 8.56e-04 6.7s
+  ep  74/100 loss 0.2222 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 8.01e-04 6.7s
+  ep  75/100 loss 0.2215 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 7.47e-04 6.7s
+  ep  76/100 loss 0.2212 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 6.95e-04 6.7s
+  ep  77/100 loss 0.2197 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 6.45e-04 6.7s
+  ep  78/100 loss 0.2186 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 5.96e-04 6.7s
+  ep  79/100 loss 0.2178 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 5.49e-04 6.7s
+  ep  80/100 loss 0.2173 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 5.03e-04 6.7s
+  ep  81/100 loss 0.2167 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 4.60e-04 6.7s
+  ep  82/100 loss 0.2147 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 4.18e-04 6.7s
+  ep  83/100 loss 0.2143 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.79e-04 6.7s
+  ep  84/100 loss 0.2143 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.41e-04 6.7s
+  ep  85/100 loss 0.2133 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.05e-04 6.7s
+  ep  86/100 loss 0.2126 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 2.72e-04 6.7s
+  ep  87/100 loss 0.2124 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 2.40e-04 6.7s
+  ep  88/100 loss 0.2116 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 2.11e-04 6.7s
+  ep  89/100 loss 0.2112 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.84e-04 6.7s
+  ep  90/100 loss 0.2118 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.59e-04 6.7s
+  ep  91/100 loss 0.2119 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.37e-04 6.7s
+  ep  92/100 loss 0.2090 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 1.17e-04 6.7s
+  ep  93/100 loss 0.2087 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 9.88e-05 6.7s
+  ep  94/100 loss 0.2098 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 8.33e-05 6.7s
+  ep  95/100 loss 0.2102 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 7.01e-05 6.7s
+  ep  96/100 loss 0.2095 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.93e-05 6.7s
+  ep  97/100 loss 0.2099 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.08e-05 6.7s
+  ep  98/100 loss 0.2093 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.48e-05 6.7s
+  ep  99/100 loss 0.2084 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.12e-05 6.7s
+  ep 100/100 loss 0.2088 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.00e-05 6.7s
+[done] C-S-s1-data50: 11.1 min (teacher forward 8.1 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s2-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 22.2617 feat_std 0.0350 (1/sqrt(d)=0.0722) lr 4.10e-04 4.2s
+  ep   2/100 loss 21.4804 feat_std 0.0353 (1/sqrt(d)=0.0722) lr 8.10e-04 3.9s
+  ep   3/100 loss 21.4149 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 1.21e-03 3.9s
+  ep   4/100 loss 21.3185 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 1.61e-03 3.9s
+  ep   5/100 loss 21.2065 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 2.01e-03 3.9s
+  ep   6/100 loss 21.1616 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.41e-03 3.9s
+  ep   7/100 loss 21.1280 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.81e-03 3.9s
+  ep   8/100 loss 21.0720 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.21e-03 3.9s
+  ep   9/100 loss 21.0123 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.61e-03 3.9s
+  ep  10/100 loss 21.0211 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  11/100 loss 20.8859 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 4.00e-03 3.8s
+  ep  12/100 loss 20.8049 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 4.00e-03 3.9s
+  ep  13/100 loss 20.7538 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 3.99e-03 3.9s
+  ep  14/100 loss 20.7081 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.98e-03 3.9s
+  ep  15/100 loss 20.6042 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.97e-03 3.9s
+  ep  16/100 loss 20.5680 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.96e-03 3.9s
+  ep  17/100 loss 20.4987 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.94e-03 3.9s
+  ep  18/100 loss 20.4982 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.92e-03 3.9s
+  ep  19/100 loss 20.3988 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.90e-03 3.9s
+  ep  20/100 loss 20.3548 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.88e-03 3.9s
+  ep  21/100 loss 20.3030 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.86e-03 3.9s
+  ep  22/100 loss 20.2709 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.83e-03 3.9s
+  ep  23/100 loss 20.2150 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.80e-03 3.9s
+  ep  24/100 loss 20.1788 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.77e-03 3.9s
+  ep  25/100 loss 20.1407 feat_std 0.0390 (1/sqrt(d)=0.0722) lr 3.73e-03 3.9s
+  ep  26/100 loss 20.0598 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.70e-03 3.9s
+  ep  27/100 loss 20.0705 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.66e-03 3.9s
+  ep  28/100 loss 20.0614 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.62e-03 3.9s
+  ep  29/100 loss 20.0247 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.58e-03 3.9s
+  ep  30/100 loss 19.9326 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 3.54e-03 3.9s
+  ep  31/100 loss 19.9373 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.49e-03 3.9s
+  ep  32/100 loss 19.8648 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 3.44e-03 3.9s
+  ep  33/100 loss 19.8344 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 3.40e-03 3.9s
+  ep  34/100 loss 19.8004 feat_std 0.0397 (1/sqrt(d)=0.0722) lr 3.34e-03 3.9s
+  ep  35/100 loss 19.8403 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 3.29e-03 3.9s
+  ep  36/100 loss 19.8039 feat_std 0.0398 (1/sqrt(d)=0.0722) lr 3.24e-03 3.9s
+  ep  37/100 loss 19.7543 feat_std 0.0397 (1/sqrt(d)=0.0722) lr 3.18e-03 3.9s
+  ep  38/100 loss 19.7405 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 3.13e-03 3.9s
+  ep  39/100 loss 19.6878 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 3.07e-03 3.9s
+  ep  40/100 loss 19.6314 feat_std 0.0401 (1/sqrt(d)=0.0722) lr 3.01e-03 3.9s
+  ep  41/100 loss 19.6127 feat_std 0.0401 (1/sqrt(d)=0.0722) lr 2.95e-03 3.9s
+  ep  42/100 loss 19.6001 feat_std 0.0402 (1/sqrt(d)=0.0722) lr 2.89e-03 3.9s
+  ep  43/100 loss 19.5834 feat_std 0.0402 (1/sqrt(d)=0.0722) lr 2.83e-03 3.8s
+  ep  44/100 loss 19.5617 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 2.76e-03 3.9s
+  ep  45/100 loss 19.5327 feat_std 0.0405 (1/sqrt(d)=0.0722) lr 2.70e-03 3.9s
+  ep  46/100 loss 19.4703 feat_std 0.0406 (1/sqrt(d)=0.0722) lr 2.63e-03 3.9s
+  ep  47/100 loss 19.4559 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 2.57e-03 3.9s
+  ep  48/100 loss 19.4588 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 2.50e-03 3.9s
+  ep  49/100 loss 19.4265 feat_std 0.0410 (1/sqrt(d)=0.0722) lr 2.43e-03 3.9s
+  ep  50/100 loss 19.4373 feat_std 0.0409 (1/sqrt(d)=0.0722) lr 2.36e-03 3.9s
+  ep  51/100 loss 19.3914 feat_std 0.0413 (1/sqrt(d)=0.0722) lr 2.30e-03 3.9s
+  ep  52/100 loss 19.3520 feat_std 0.0411 (1/sqrt(d)=0.0722) lr 2.23e-03 3.9s
+  ep  53/100 loss 19.3268 feat_std 0.0412 (1/sqrt(d)=0.0722) lr 2.16e-03 3.9s
+  ep  54/100 loss 19.3195 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 2.09e-03 3.9s
+  ep  55/100 loss 19.2759 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 2.02e-03 3.8s
+  ep  56/100 loss 19.2868 feat_std 0.0414 (1/sqrt(d)=0.0722) lr 1.95e-03 3.9s
+  ep  57/100 loss 19.2160 feat_std 0.0416 (1/sqrt(d)=0.0722) lr 1.88e-03 3.9s
+  ep  58/100 loss 19.2203 feat_std 0.0417 (1/sqrt(d)=0.0722) lr 1.81e-03 3.9s
+  ep  59/100 loss 19.1788 feat_std 0.0418 (1/sqrt(d)=0.0722) lr 1.74e-03 3.9s
+  ep  60/100 loss 19.1744 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 1.68e-03 3.9s
+  ep  61/100 loss 19.1647 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 1.61e-03 3.8s
+  ep  62/100 loss 19.1118 feat_std 0.0421 (1/sqrt(d)=0.0722) lr 1.54e-03 3.9s
+  ep  63/100 loss 19.0996 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 1.47e-03 3.9s
+  ep  64/100 loss 19.0828 feat_std 0.0420 (1/sqrt(d)=0.0722) lr 1.41e-03 3.9s
+  ep  65/100 loss 19.0542 feat_std 0.0421 (1/sqrt(d)=0.0722) lr 1.34e-03 3.9s
+  ep  66/100 loss 19.0961 feat_std 0.0421 (1/sqrt(d)=0.0722) lr 1.28e-03 3.9s
+  ep  67/100 loss 19.0335 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 1.21e-03 3.9s
+  ep  68/100 loss 19.0317 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 1.15e-03 3.9s
+  ep  69/100 loss 19.0030 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 1.09e-03 3.9s
+  ep  70/100 loss 18.9914 feat_std 0.0423 (1/sqrt(d)=0.0722) lr 1.03e-03 3.9s
+  ep  71/100 loss 18.9715 feat_std 0.0422 (1/sqrt(d)=0.0722) lr 9.71e-04 3.9s
+  ep  72/100 loss 18.9135 feat_std 0.0424 (1/sqrt(d)=0.0722) lr 9.13e-04 3.9s
+  ep  73/100 loss 18.9180 feat_std 0.0424 (1/sqrt(d)=0.0722) lr 8.56e-04 3.8s
+  ep  74/100 loss 18.8770 feat_std 0.0424 (1/sqrt(d)=0.0722) lr 8.01e-04 3.9s
+  ep  75/100 loss 18.8611 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 7.47e-04 3.9s
+  ep  76/100 loss 18.8584 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 6.95e-04 3.9s
+  ep  77/100 loss 18.8600 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 6.45e-04 3.9s
+  ep  78/100 loss 18.8212 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 5.96e-04 3.9s
+  ep  79/100 loss 18.8136 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 5.49e-04 3.9s
+  ep  80/100 loss 18.7483 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 5.03e-04 3.9s
+  ep  81/100 loss 18.8035 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 4.60e-04 3.8s
+  ep  82/100 loss 18.7436 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 4.18e-04 3.8s
+  ep  83/100 loss 18.7431 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 3.79e-04 3.9s
+  ep  84/100 loss 18.7749 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 3.41e-04 3.9s
+  ep  85/100 loss 18.7334 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 3.05e-04 3.9s
+  ep  86/100 loss 18.6962 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 2.72e-04 3.9s
+  ep  87/100 loss 18.7678 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 2.40e-04 3.9s
+  ep  88/100 loss 18.7434 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 2.11e-04 3.9s
+  ep  89/100 loss 18.7113 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 1.84e-04 3.9s
+  ep  90/100 loss 18.6843 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 1.59e-04 3.9s
+  ep  91/100 loss 18.6865 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 1.37e-04 3.9s
+  ep  92/100 loss 18.6638 feat_std 0.0427 (1/sqrt(d)=0.0722) lr 1.17e-04 3.8s
+  ep  93/100 loss 18.6749 feat_std 0.0427 (1/sqrt(d)=0.0722) lr 9.88e-05 3.9s
+  ep  94/100 loss 18.6478 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 8.33e-05 3.9s
+  ep  95/100 loss 18.6580 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 7.01e-05 3.8s
+  ep  96/100 loss 18.6438 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 5.93e-05 3.8s
+  ep  97/100 loss 18.6658 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 5.08e-05 3.8s
+  ep  98/100 loss 18.6513 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 4.48e-05 3.9s
+  ep  99/100 loss 18.6778 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 4.12e-05 3.9s
+  ep 100/100 loss 18.6174 feat_std 0.0426 (1/sqrt(d)=0.0722) lr 4.00e-05 3.9s
+[done] B-S-s2-data50: 6.5 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-S-s2-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.7083 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 4.10e-04 7.0s
+  ep   2/100 loss 0.5521 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 8.10e-04 6.7s
+  ep   3/100 loss 0.5250 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 1.21e-03 6.6s
+  ep   4/100 loss 0.5083 feat_std 0.0353 (1/sqrt(d)=0.0722) lr 1.61e-03 6.6s
+  ep   5/100 loss 0.4942 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 2.01e-03 6.6s
+  ep   6/100 loss 0.4810 feat_std 0.0336 (1/sqrt(d)=0.0722) lr 2.41e-03 6.7s
+  ep   7/100 loss 0.4662 feat_std 0.0331 (1/sqrt(d)=0.0722) lr 2.81e-03 6.7s
+  ep   8/100 loss 0.4544 feat_std 0.0331 (1/sqrt(d)=0.0722) lr 3.21e-03 6.7s
+  ep   9/100 loss 0.4393 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 3.61e-03 6.7s
+  ep  10/100 loss 0.4300 feat_std 0.0336 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  11/100 loss 0.4192 feat_std 0.0341 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  12/100 loss 0.4081 feat_std 0.0344 (1/sqrt(d)=0.0722) lr 4.00e-03 6.7s
+  ep  13/100 loss 0.3949 feat_std 0.0346 (1/sqrt(d)=0.0722) lr 3.99e-03 6.7s
+  ep  14/100 loss 0.3879 feat_std 0.0350 (1/sqrt(d)=0.0722) lr 3.98e-03 6.7s
+  ep  15/100 loss 0.3805 feat_std 0.0351 (1/sqrt(d)=0.0722) lr 3.97e-03 6.7s
+  ep  16/100 loss 0.3725 feat_std 0.0356 (1/sqrt(d)=0.0722) lr 3.96e-03 6.7s
+  ep  17/100 loss 0.3671 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 3.94e-03 6.7s
+  ep  18/100 loss 0.3608 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 3.92e-03 6.7s
+  ep  19/100 loss 0.3533 feat_std 0.0366 (1/sqrt(d)=0.0722) lr 3.90e-03 6.7s
+  ep  20/100 loss 0.3478 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 3.88e-03 6.7s
+  ep  21/100 loss 0.3422 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 3.86e-03 6.7s
+  ep  22/100 loss 0.3403 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.83e-03 6.7s
+  ep  23/100 loss 0.3328 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.80e-03 6.7s
+  ep  24/100 loss 0.3300 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.77e-03 6.7s
+  ep  25/100 loss 0.3244 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.73e-03 6.7s
+  ep  26/100 loss 0.3216 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 3.70e-03 6.7s
+  ep  27/100 loss 0.3181 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 3.66e-03 6.7s
+  ep  28/100 loss 0.3147 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.62e-03 6.7s
+  ep  29/100 loss 0.3109 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.58e-03 6.7s
+  ep  30/100 loss 0.3061 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.54e-03 6.7s
+  ep  31/100 loss 0.3034 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.49e-03 6.7s
+  ep  32/100 loss 0.3001 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.44e-03 6.7s
+  ep  33/100 loss 0.2973 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.40e-03 6.7s
+  ep  34/100 loss 0.2937 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 3.34e-03 6.7s
+  ep  35/100 loss 0.2904 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.29e-03 6.7s
+  ep  36/100 loss 0.2895 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 3.24e-03 6.7s
+  ep  37/100 loss 0.2867 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.18e-03 6.7s
+  ep  38/100 loss 0.2820 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 3.13e-03 6.7s
+  ep  39/100 loss 0.2807 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 3.07e-03 6.7s
+  ep  40/100 loss 0.2778 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 3.01e-03 6.7s
+  ep  41/100 loss 0.2743 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.95e-03 6.7s
+  ep  42/100 loss 0.2723 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.89e-03 6.7s
+  ep  43/100 loss 0.2702 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.83e-03 6.7s
+  ep  44/100 loss 0.2697 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.76e-03 6.7s
+  ep  45/100 loss 0.2666 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.70e-03 6.7s
+  ep  46/100 loss 0.2642 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 2.63e-03 6.7s
+  ep  47/100 loss 0.2628 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.57e-03 6.7s
+  ep  48/100 loss 0.2600 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 2.50e-03 6.7s
+  ep  49/100 loss 0.2579 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 2.43e-03 6.7s
+  ep  50/100 loss 0.2562 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.36e-03 6.7s
+  ep  51/100 loss 0.2551 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.30e-03 6.7s
+  ep  52/100 loss 0.2533 feat_std 0.0389 (1/sqrt(d)=0.0722) lr 2.23e-03 6.7s
+  ep  53/100 loss 0.2523 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.16e-03 6.7s
+  ep  54/100 loss 0.2497 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 2.09e-03 6.7s
+  ep  55/100 loss 0.2469 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.02e-03 6.7s
+  ep  56/100 loss 0.2458 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.95e-03 6.7s
+  ep  57/100 loss 0.2438 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.88e-03 6.7s
+  ep  58/100 loss 0.2424 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.81e-03 6.7s
+  ep  59/100 loss 0.2413 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.74e-03 6.7s
+  ep  60/100 loss 0.2399 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.68e-03 6.7s
+  ep  61/100 loss 0.2389 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 1.61e-03 6.7s
+  ep  62/100 loss 0.2363 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.54e-03 6.7s
+  ep  63/100 loss 0.2366 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.47e-03 6.7s
+  ep  64/100 loss 0.2341 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.41e-03 6.7s
+  ep  65/100 loss 0.2321 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.34e-03 6.7s
+  ep  66/100 loss 0.2319 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 1.28e-03 6.7s
+  ep  67/100 loss 0.2301 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.21e-03 6.7s
+  ep  68/100 loss 0.2277 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.15e-03 6.7s
+  ep  69/100 loss 0.2284 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 1.09e-03 6.7s
+  ep  70/100 loss 0.2263 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 1.03e-03 6.7s
+  ep  71/100 loss 0.2255 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 9.71e-04 6.7s
+  ep  72/100 loss 0.2252 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 9.13e-04 6.7s
+  ep  73/100 loss 0.2235 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 8.56e-04 6.7s
+  ep  74/100 loss 0.2213 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 8.01e-04 6.7s
+  ep  75/100 loss 0.2211 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 7.47e-04 6.7s
+  ep  76/100 loss 0.2205 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 6.95e-04 6.7s
+  ep  77/100 loss 0.2190 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 6.45e-04 6.7s
+  ep  78/100 loss 0.2183 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.96e-04 6.7s
+  ep  79/100 loss 0.2172 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.49e-04 6.7s
+  ep  80/100 loss 0.2176 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.03e-04 6.7s
+  ep  81/100 loss 0.2163 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.60e-04 6.7s
+  ep  82/100 loss 0.2170 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.18e-04 6.7s
+  ep  83/100 loss 0.2150 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.79e-04 6.7s
+  ep  84/100 loss 0.2137 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.41e-04 6.7s
+  ep  85/100 loss 0.2145 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 3.05e-04 6.7s
+  ep  86/100 loss 0.2137 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 2.72e-04 6.7s
+  ep  87/100 loss 0.2122 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 2.40e-04 6.7s
+  ep  88/100 loss 0.2129 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 2.11e-04 6.6s
+  ep  89/100 loss 0.2106 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.84e-04 6.7s
+  ep  90/100 loss 0.2122 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 1.59e-04 6.7s
+  ep  91/100 loss 0.2105 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.37e-04 6.7s
+  ep  92/100 loss 0.2114 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 1.17e-04 6.7s
+  ep  93/100 loss 0.2098 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 9.88e-05 6.7s
+  ep  94/100 loss 0.2113 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 8.33e-05 6.7s
+  ep  95/100 loss 0.2107 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 7.01e-05 6.7s
+  ep  96/100 loss 0.2096 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 5.93e-05 6.7s
+  ep  97/100 loss 0.2090 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 5.08e-05 6.7s
+  ep  98/100 loss 0.2105 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.48e-05 6.7s
+  ep  99/100 loss 0.2090 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.12e-05 6.7s
+  ep 100/100 loss 0.2087 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.00e-05 6.7s
+[done] C-S-s2-data50: 11.1 min (teacher forward 8.1 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-L-s0-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 22.1222 feat_std 0.0249 (1/sqrt(d)=0.0510) lr 4.10e-04 7.1s
+  ep   2/100 loss 21.4387 feat_std 0.0254 (1/sqrt(d)=0.0510) lr 8.10e-04 6.9s
+  ep   3/100 loss 21.3337 feat_std 0.0266 (1/sqrt(d)=0.0510) lr 1.21e-03 6.9s
+  ep   4/100 loss 21.2686 feat_std 0.0269 (1/sqrt(d)=0.0510) lr 1.61e-03 6.9s
+  ep   5/100 loss 21.2168 feat_std 0.0273 (1/sqrt(d)=0.0510) lr 2.01e-03 6.9s
+  ep   6/100 loss 21.1693 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 2.41e-03 6.9s
+  ep   7/100 loss 21.1174 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 2.81e-03 7.0s
+  ep   8/100 loss 21.0140 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.21e-03 7.0s
+  ep   9/100 loss 20.9643 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.61e-03 6.9s
+  ep  10/100 loss 20.9428 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 4.00e-03 6.9s
+  ep  11/100 loss 20.8923 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 4.00e-03 6.9s
+  ep  12/100 loss 20.7818 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 4.00e-03 6.9s
+  ep  13/100 loss 20.6903 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.99e-03 6.9s
+  ep  14/100 loss 20.6302 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.98e-03 6.9s
+  ep  15/100 loss 20.5520 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.97e-03 6.9s
+  ep  16/100 loss 20.4798 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.96e-03 6.9s
+  ep  17/100 loss 20.4380 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.94e-03 6.9s
+  ep  18/100 loss 20.3461 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.92e-03 6.9s
+  ep  19/100 loss 20.2805 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.90e-03 6.9s
+  ep  20/100 loss 20.2362 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.88e-03 6.9s
+  ep  21/100 loss 20.2130 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.86e-03 6.9s
+  ep  22/100 loss 20.1492 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.83e-03 6.9s
+  ep  23/100 loss 20.1210 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.80e-03 6.9s
+  ep  24/100 loss 20.0808 feat_std 0.0277 (1/sqrt(d)=0.0510) lr 3.77e-03 6.9s
+  ep  25/100 loss 20.0160 feat_std 0.0277 (1/sqrt(d)=0.0510) lr 3.73e-03 6.9s
+  ep  26/100 loss 20.0011 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.70e-03 6.9s
+  ep  27/100 loss 19.9136 feat_std 0.0279 (1/sqrt(d)=0.0510) lr 3.66e-03 6.9s
+  ep  28/100 loss 19.9022 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.62e-03 6.9s
+  ep  29/100 loss 19.8299 feat_std 0.0281 (1/sqrt(d)=0.0510) lr 3.58e-03 6.9s
+  ep  30/100 loss 19.8188 feat_std 0.0281 (1/sqrt(d)=0.0510) lr 3.54e-03 6.9s
+  ep  31/100 loss 19.7337 feat_std 0.0283 (1/sqrt(d)=0.0510) lr 3.49e-03 7.0s
+  ep  32/100 loss 19.7509 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.44e-03 6.9s
+  ep  33/100 loss 19.7011 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.40e-03 6.9s
+  ep  34/100 loss 19.6857 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.34e-03 6.9s
+  ep  35/100 loss 19.6184 feat_std 0.0287 (1/sqrt(d)=0.0510) lr 3.29e-03 6.9s
+  ep  36/100 loss 19.5985 feat_std 0.0288 (1/sqrt(d)=0.0510) lr 3.24e-03 6.9s
+  ep  37/100 loss 19.5574 feat_std 0.0289 (1/sqrt(d)=0.0510) lr 3.18e-03 6.9s
+  ep  38/100 loss 19.5312 feat_std 0.0291 (1/sqrt(d)=0.0510) lr 3.13e-03 6.9s
+  ep  39/100 loss 19.4881 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 3.07e-03 6.9s
+  ep  40/100 loss 19.4601 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 3.01e-03 6.9s
+  ep  41/100 loss 19.4369 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 2.95e-03 6.9s
+  ep  42/100 loss 19.4342 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 2.89e-03 6.9s
+  ep  43/100 loss 19.4133 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 2.83e-03 6.9s
+  ep  44/100 loss 19.3836 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 2.76e-03 6.9s
+  ep  45/100 loss 19.3381 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.70e-03 6.9s
+  ep  46/100 loss 19.2950 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.63e-03 6.9s
+  ep  47/100 loss 19.2792 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.57e-03 6.9s
+  ep  48/100 loss 19.2179 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 2.50e-03 6.9s
+  ep  49/100 loss 19.1970 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 2.43e-03 6.9s
+  ep  50/100 loss 19.1781 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 2.36e-03 6.9s
+  ep  51/100 loss 19.1537 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 2.30e-03 6.9s
+  ep  52/100 loss 19.1155 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 2.23e-03 6.9s
+  ep  53/100 loss 19.1128 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.16e-03 6.9s
+  ep  54/100 loss 19.0560 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.09e-03 6.9s
+  ep  55/100 loss 19.0364 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.02e-03 6.9s
+  ep  56/100 loss 19.0372 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 1.95e-03 6.9s
+  ep  57/100 loss 18.9803 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.88e-03 6.9s
+  ep  58/100 loss 18.9855 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.81e-03 6.9s
+  ep  59/100 loss 18.9503 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.74e-03 6.9s
+  ep  60/100 loss 18.9699 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.68e-03 6.9s
+  ep  61/100 loss 18.9052 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.61e-03 6.9s
+  ep  62/100 loss 18.8924 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.54e-03 6.9s
+  ep  63/100 loss 18.8597 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.47e-03 6.9s
+  ep  64/100 loss 18.8281 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.41e-03 7.0s
+  ep  65/100 loss 18.8016 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 1.34e-03 6.9s
+  ep  66/100 loss 18.7770 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 1.28e-03 6.9s
+  ep  67/100 loss 18.7496 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 1.21e-03 6.9s
+  ep  68/100 loss 18.7345 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 1.15e-03 6.9s
+  ep  69/100 loss 18.7350 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.09e-03 6.9s
+  ep  70/100 loss 18.6937 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.03e-03 6.9s
+  ep  71/100 loss 18.6544 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 9.71e-04 6.9s
+  ep  72/100 loss 18.6457 feat_std 0.0312 (1/sqrt(d)=0.0510) lr 9.13e-04 6.9s
+  ep  73/100 loss 18.6033 feat_std 0.0312 (1/sqrt(d)=0.0510) lr 8.56e-04 6.9s
+  ep  74/100 loss 18.5875 feat_std 0.0313 (1/sqrt(d)=0.0510) lr 8.01e-04 6.9s
+  ep  75/100 loss 18.5708 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 7.47e-04 6.9s
+  ep  76/100 loss 18.5522 feat_std 0.0313 (1/sqrt(d)=0.0510) lr 6.95e-04 6.9s
+  ep  77/100 loss 18.5219 feat_std 0.0313 (1/sqrt(d)=0.0510) lr 6.45e-04 6.9s
+  ep  78/100 loss 18.5040 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 5.96e-04 6.9s
+  ep  79/100 loss 18.5012 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 5.49e-04 6.9s
+  ep  80/100 loss 18.4727 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 5.03e-04 6.9s
+  ep  81/100 loss 18.4875 feat_std 0.0314 (1/sqrt(d)=0.0510) lr 4.60e-04 6.9s
+  ep  82/100 loss 18.4848 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 4.18e-04 6.9s
+  ep  83/100 loss 18.4694 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 3.79e-04 6.9s
+  ep  84/100 loss 18.4148 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 3.41e-04 6.9s
+  ep  85/100 loss 18.4057 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 3.05e-04 6.9s
+  ep  86/100 loss 18.4211 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 2.72e-04 6.9s
+  ep  87/100 loss 18.3611 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 2.40e-04 6.9s
+  ep  88/100 loss 18.3431 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 2.11e-04 6.9s
+  ep  89/100 loss 18.3311 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 1.84e-04 7.0s
+  ep  90/100 loss 18.3199 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 1.59e-04 6.9s
+  ep  91/100 loss 18.3127 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 1.37e-04 6.9s
+  ep  92/100 loss 18.3244 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 1.17e-04 6.9s
+  ep  93/100 loss 18.3168 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 9.88e-05 6.9s
+  ep  94/100 loss 18.3335 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 8.33e-05 7.0s
+  ep  95/100 loss 18.2979 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 7.01e-05 7.0s
+  ep  96/100 loss 18.3078 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 5.93e-05 6.9s
+  ep  97/100 loss 18.3191 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 5.08e-05 7.0s
+  ep  98/100 loss 18.2683 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 4.48e-05 7.0s
+  ep  99/100 loss 18.3229 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 4.12e-05 6.9s
+  ep 100/100 loss 18.2982 feat_std 0.0315 (1/sqrt(d)=0.0510) lr 4.00e-05 6.9s
+[done] B-L-s0-data50: 11.6 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-L-s0-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.7051 feat_std 0.0256 (1/sqrt(d)=0.0510) lr 4.10e-04 8.5s
+  ep   2/100 loss 0.5498 feat_std 0.0264 (1/sqrt(d)=0.0510) lr 8.10e-04 8.2s
+  ep   3/100 loss 0.5241 feat_std 0.0256 (1/sqrt(d)=0.0510) lr 1.21e-03 8.2s
+  ep   4/100 loss 0.5080 feat_std 0.0250 (1/sqrt(d)=0.0510) lr 1.61e-03 8.2s
+  ep   5/100 loss 0.4917 feat_std 0.0243 (1/sqrt(d)=0.0510) lr 2.01e-03 8.2s
+  ep   6/100 loss 0.4750 feat_std 0.0237 (1/sqrt(d)=0.0510) lr 2.41e-03 8.2s
+  ep   7/100 loss 0.4598 feat_std 0.0236 (1/sqrt(d)=0.0510) lr 2.81e-03 8.2s
+  ep   8/100 loss 0.4462 feat_std 0.0235 (1/sqrt(d)=0.0510) lr 3.21e-03 8.2s
+  ep   9/100 loss 0.4312 feat_std 0.0236 (1/sqrt(d)=0.0510) lr 3.61e-03 8.2s
+  ep  10/100 loss 0.4181 feat_std 0.0239 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  11/100 loss 0.4076 feat_std 0.0243 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  12/100 loss 0.3944 feat_std 0.0245 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  13/100 loss 0.3827 feat_std 0.0250 (1/sqrt(d)=0.0510) lr 3.99e-03 8.2s
+  ep  14/100 loss 0.3737 feat_std 0.0255 (1/sqrt(d)=0.0510) lr 3.98e-03 8.2s
+  ep  15/100 loss 0.3663 feat_std 0.0259 (1/sqrt(d)=0.0510) lr 3.97e-03 8.2s
+  ep  16/100 loss 0.3581 feat_std 0.0262 (1/sqrt(d)=0.0510) lr 3.96e-03 8.2s
+  ep  17/100 loss 0.3479 feat_std 0.0265 (1/sqrt(d)=0.0510) lr 3.94e-03 8.2s
+  ep  18/100 loss 0.3409 feat_std 0.0270 (1/sqrt(d)=0.0510) lr 3.92e-03 8.2s
+  ep  19/100 loss 0.3337 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.90e-03 8.2s
+  ep  20/100 loss 0.3274 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.88e-03 8.2s
+  ep  21/100 loss 0.3224 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.86e-03 8.2s
+  ep  22/100 loss 0.3142 feat_std 0.0282 (1/sqrt(d)=0.0510) lr 3.83e-03 8.2s
+  ep  23/100 loss 0.3105 feat_std 0.0284 (1/sqrt(d)=0.0510) lr 3.80e-03 8.2s
+  ep  24/100 loss 0.3038 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.77e-03 8.2s
+  ep  25/100 loss 0.2986 feat_std 0.0288 (1/sqrt(d)=0.0510) lr 3.73e-03 8.2s
+  ep  26/100 loss 0.2939 feat_std 0.0290 (1/sqrt(d)=0.0510) lr 3.70e-03 8.2s
+  ep  27/100 loss 0.2879 feat_std 0.0291 (1/sqrt(d)=0.0510) lr 3.66e-03 8.2s
+  ep  28/100 loss 0.2850 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 3.62e-03 8.2s
+  ep  29/100 loss 0.2791 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.58e-03 8.2s
+  ep  30/100 loss 0.2758 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.54e-03 8.2s
+  ep  31/100 loss 0.2717 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.49e-03 8.2s
+  ep  32/100 loss 0.2671 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.44e-03 8.2s
+  ep  33/100 loss 0.2625 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.40e-03 8.2s
+  ep  34/100 loss 0.2590 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.34e-03 8.2s
+  ep  35/100 loss 0.2553 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.29e-03 8.2s
+  ep  36/100 loss 0.2507 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.24e-03 8.2s
+  ep  37/100 loss 0.2475 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 3.18e-03 8.2s
+  ep  38/100 loss 0.2455 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.13e-03 8.2s
+  ep  39/100 loss 0.2434 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 3.07e-03 8.2s
+  ep  40/100 loss 0.2390 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 3.01e-03 8.2s
+  ep  41/100 loss 0.2370 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 2.95e-03 8.2s
+  ep  42/100 loss 0.2342 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.89e-03 8.2s
+  ep  43/100 loss 0.2299 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 2.83e-03 8.2s
+  ep  44/100 loss 0.2289 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.76e-03 8.2s
+  ep  45/100 loss 0.2260 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.70e-03 8.2s
+  ep  46/100 loss 0.2245 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.63e-03 8.2s
+  ep  47/100 loss 0.2224 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.57e-03 8.2s
+  ep  48/100 loss 0.2209 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.50e-03 8.2s
+  ep  49/100 loss 0.2179 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.43e-03 8.2s
+  ep  50/100 loss 0.2148 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.36e-03 8.2s
+  ep  51/100 loss 0.2128 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.30e-03 8.2s
+  ep  52/100 loss 0.2115 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 2.23e-03 8.2s
+  ep  53/100 loss 0.2073 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 2.16e-03 8.2s
+  ep  54/100 loss 0.2063 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 2.09e-03 8.2s
+  ep  55/100 loss 0.2053 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 2.02e-03 8.2s
+  ep  56/100 loss 0.2027 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.95e-03 8.2s
+  ep  57/100 loss 0.2019 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.88e-03 8.2s
+  ep  58/100 loss 0.1988 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.81e-03 8.2s
+  ep  59/100 loss 0.1970 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.74e-03 8.2s
+  ep  60/100 loss 0.1964 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.68e-03 8.2s
+  ep  61/100 loss 0.1934 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.61e-03 8.2s
+  ep  62/100 loss 0.1939 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.54e-03 8.2s
+  ep  63/100 loss 0.1926 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.47e-03 8.2s
+  ep  64/100 loss 0.1910 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.41e-03 8.2s
+  ep  65/100 loss 0.1892 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.34e-03 8.2s
+  ep  66/100 loss 0.1879 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.28e-03 8.2s
+  ep  67/100 loss 0.1867 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.21e-03 8.2s
+  ep  68/100 loss 0.1855 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 1.15e-03 8.2s
+  ep  69/100 loss 0.1848 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.09e-03 8.2s
+  ep  70/100 loss 0.1829 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 1.03e-03 8.2s
+  ep  71/100 loss 0.1826 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 9.71e-04 8.3s
+  ep  72/100 loss 0.1819 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 9.13e-04 8.2s
+  ep  73/100 loss 0.1799 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 8.56e-04 8.2s
+  ep  74/100 loss 0.1786 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 8.01e-04 8.2s
+  ep  75/100 loss 0.1777 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 7.47e-04 8.2s
+  ep  76/100 loss 0.1765 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 6.95e-04 8.2s
+  ep  77/100 loss 0.1757 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 6.45e-04 8.2s
+  ep  78/100 loss 0.1744 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 5.96e-04 8.2s
+  ep  79/100 loss 0.1743 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 5.49e-04 8.2s
+  ep  80/100 loss 0.1734 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 5.03e-04 8.2s
+  ep  81/100 loss 0.1722 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 4.60e-04 8.2s
+  ep  82/100 loss 0.1713 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 4.18e-04 8.2s
+  ep  83/100 loss 0.1714 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.79e-04 8.2s
+  ep  84/100 loss 0.1709 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.41e-04 8.2s
+  ep  85/100 loss 0.1708 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 3.05e-04 8.2s
+  ep  86/100 loss 0.1692 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.72e-04 8.2s
+  ep  87/100 loss 0.1694 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.40e-04 8.2s
+  ep  88/100 loss 0.1688 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 2.11e-04 8.2s
+  ep  89/100 loss 0.1677 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.84e-04 8.2s
+  ep  90/100 loss 0.1674 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.59e-04 8.2s
+  ep  91/100 loss 0.1677 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.37e-04 8.2s
+  ep  92/100 loss 0.1666 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 1.17e-04 8.2s
+  ep  93/100 loss 0.1672 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 9.88e-05 8.2s
+  ep  94/100 loss 0.1667 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 8.33e-05 8.2s
+  ep  95/100 loss 0.1655 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 7.01e-05 8.2s
+  ep  96/100 loss 0.1658 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 5.93e-05 8.2s
+  ep  97/100 loss 0.1658 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 5.08e-05 8.2s
+  ep  98/100 loss 0.1658 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 4.48e-05 8.2s
+  ep  99/100 loss 0.1666 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 4.12e-05 8.2s
+  ep 100/100 loss 0.1656 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 4.00e-05 8.3s
+[done] C-L-s0-data50: 13.7 min (teacher forward 8.1 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-L-s1-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 22.1465 feat_std 0.0244 (1/sqrt(d)=0.0510) lr 4.10e-04 7.2s
+  ep   2/100 loss 21.4115 feat_std 0.0250 (1/sqrt(d)=0.0510) lr 8.10e-04 6.9s
+  ep   3/100 loss 21.3266 feat_std 0.0257 (1/sqrt(d)=0.0510) lr 1.21e-03 6.9s
+  ep   4/100 loss 21.2549 feat_std 0.0262 (1/sqrt(d)=0.0510) lr 1.61e-03 7.0s
+  ep   5/100 loss 21.1825 feat_std 0.0264 (1/sqrt(d)=0.0510) lr 2.01e-03 6.9s
+  ep   6/100 loss 21.1678 feat_std 0.0269 (1/sqrt(d)=0.0510) lr 2.41e-03 6.9s
+  ep   7/100 loss 21.0716 feat_std 0.0268 (1/sqrt(d)=0.0510) lr 2.81e-03 6.9s
+  ep   8/100 loss 21.0485 feat_std 0.0267 (1/sqrt(d)=0.0510) lr 3.21e-03 6.9s
+  ep   9/100 loss 20.9546 feat_std 0.0271 (1/sqrt(d)=0.0510) lr 3.61e-03 7.0s
+  ep  10/100 loss 20.9006 feat_std 0.0271 (1/sqrt(d)=0.0510) lr 4.00e-03 7.0s
+  ep  11/100 loss 20.8741 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 4.00e-03 6.9s
+  ep  12/100 loss 20.7777 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 4.00e-03 7.0s
+  ep  13/100 loss 20.6922 feat_std 0.0273 (1/sqrt(d)=0.0510) lr 3.99e-03 7.0s
+  ep  14/100 loss 20.6186 feat_std 0.0273 (1/sqrt(d)=0.0510) lr 3.98e-03 7.0s
+  ep  15/100 loss 20.5614 feat_std 0.0273 (1/sqrt(d)=0.0510) lr 3.97e-03 6.9s
+  ep  16/100 loss 20.4671 feat_std 0.0271 (1/sqrt(d)=0.0510) lr 3.96e-03 6.9s
+  ep  17/100 loss 20.4072 feat_std 0.0270 (1/sqrt(d)=0.0510) lr 3.94e-03 6.9s
+  ep  18/100 loss 20.3751 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.92e-03 6.9s
+  ep  19/100 loss 20.2761 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.90e-03 6.9s
+  ep  20/100 loss 20.2119 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.88e-03 6.9s
+  ep  21/100 loss 20.1801 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.86e-03 7.0s
+  ep  22/100 loss 20.1326 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.83e-03 7.0s
+  ep  23/100 loss 20.0649 feat_std 0.0274 (1/sqrt(d)=0.0510) lr 3.80e-03 6.9s
+  ep  24/100 loss 20.0320 feat_std 0.0274 (1/sqrt(d)=0.0510) lr 3.77e-03 6.9s
+  ep  25/100 loss 19.9912 feat_std 0.0276 (1/sqrt(d)=0.0510) lr 3.73e-03 6.9s
+  ep  26/100 loss 19.9519 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.70e-03 6.9s
+  ep  27/100 loss 19.9146 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.66e-03 6.9s
+  ep  28/100 loss 19.8769 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.62e-03 6.9s
+  ep  29/100 loss 19.7923 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.58e-03 7.0s
+  ep  30/100 loss 19.7842 feat_std 0.0282 (1/sqrt(d)=0.0510) lr 3.54e-03 7.0s
+  ep  31/100 loss 19.7960 feat_std 0.0283 (1/sqrt(d)=0.0510) lr 3.49e-03 6.9s
+  ep  32/100 loss 19.7088 feat_std 0.0284 (1/sqrt(d)=0.0510) lr 3.44e-03 6.9s
+  ep  33/100 loss 19.7269 feat_std 0.0283 (1/sqrt(d)=0.0510) lr 3.40e-03 6.9s
+  ep  34/100 loss 19.6564 feat_std 0.0284 (1/sqrt(d)=0.0510) lr 3.34e-03 7.0s
+  ep  35/100 loss 19.6374 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.29e-03 7.0s
+  ep  36/100 loss 19.5563 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.24e-03 6.9s
+  ep  37/100 loss 19.5678 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.18e-03 7.0s
+  ep  38/100 loss 19.5229 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.13e-03 6.9s
+  ep  39/100 loss 19.4568 feat_std 0.0287 (1/sqrt(d)=0.0510) lr 3.07e-03 6.9s
+  ep  40/100 loss 19.4929 feat_std 0.0290 (1/sqrt(d)=0.0510) lr 3.01e-03 7.0s
+  ep  41/100 loss 19.4401 feat_std 0.0289 (1/sqrt(d)=0.0510) lr 2.95e-03 6.9s
+  ep  42/100 loss 19.4459 feat_std 0.0291 (1/sqrt(d)=0.0510) lr 2.89e-03 7.0s
+  ep  43/100 loss 19.3672 feat_std 0.0291 (1/sqrt(d)=0.0510) lr 2.83e-03 7.0s
+  ep  44/100 loss 19.3623 feat_std 0.0290 (1/sqrt(d)=0.0510) lr 2.76e-03 7.0s
+  ep  45/100 loss 19.3307 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 2.70e-03 7.0s
+  ep  46/100 loss 19.3068 feat_std 0.0293 (1/sqrt(d)=0.0510) lr 2.63e-03 6.9s
+  ep  47/100 loss 19.2700 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 2.57e-03 6.9s
+  ep  48/100 loss 19.2220 feat_std 0.0294 (1/sqrt(d)=0.0510) lr 2.50e-03 7.0s
+  ep  49/100 loss 19.1769 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 2.43e-03 6.9s
+  ep  50/100 loss 19.2056 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.36e-03 7.0s
+  ep  51/100 loss 19.1768 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 2.30e-03 6.9s
+  ep  52/100 loss 19.1082 feat_std 0.0299 (1/sqrt(d)=0.0510) lr 2.23e-03 6.9s
+  ep  53/100 loss 19.0982 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 2.16e-03 6.9s
+  ep  54/100 loss 19.0995 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 2.09e-03 7.0s
+  ep  55/100 loss 19.0290 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 2.02e-03 6.9s
+  ep  56/100 loss 19.0144 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 1.95e-03 7.0s
+  ep  57/100 loss 18.9982 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 1.88e-03 7.0s
+  ep  58/100 loss 18.9830 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.81e-03 7.0s
+  ep  59/100 loss 18.9589 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.74e-03 6.9s
+  ep  60/100 loss 18.9263 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.68e-03 6.9s
+  ep  61/100 loss 18.9083 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 1.61e-03 7.0s
+  ep  62/100 loss 18.8672 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.54e-03 6.9s
+  ep  63/100 loss 18.8273 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.47e-03 6.9s
+  ep  64/100 loss 18.8108 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.41e-03 6.9s
+  ep  65/100 loss 18.7700 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.34e-03 7.0s
+  ep  66/100 loss 18.7247 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 1.28e-03 7.0s
+  ep  67/100 loss 18.7513 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 1.21e-03 7.0s
+  ep  68/100 loss 18.7286 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.15e-03 7.0s
+  ep  69/100 loss 18.6892 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.09e-03 7.0s
+  ep  70/100 loss 18.6731 feat_std 0.0306 (1/sqrt(d)=0.0510) lr 1.03e-03 6.9s
+  ep  71/100 loss 18.6536 feat_std 0.0307 (1/sqrt(d)=0.0510) lr 9.71e-04 7.0s
+  ep  72/100 loss 18.6528 feat_std 0.0308 (1/sqrt(d)=0.0510) lr 9.13e-04 6.9s
+  ep  73/100 loss 18.6318 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 8.56e-04 7.0s
+  ep  74/100 loss 18.5566 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 8.01e-04 6.9s
+  ep  75/100 loss 18.5780 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 7.47e-04 6.9s
+  ep  76/100 loss 18.5425 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 6.95e-04 7.0s
+  ep  77/100 loss 18.5231 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 6.45e-04 6.9s
+  ep  78/100 loss 18.5369 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 5.96e-04 6.9s
+  ep  79/100 loss 18.4867 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 5.49e-04 6.9s
+  ep  80/100 loss 18.4820 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 5.03e-04 6.9s
+  ep  81/100 loss 18.4907 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 4.60e-04 6.9s
+  ep  82/100 loss 18.4499 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 4.18e-04 6.9s
+  ep  83/100 loss 18.4170 feat_std 0.0309 (1/sqrt(d)=0.0510) lr 3.79e-04 6.9s
+  ep  84/100 loss 18.3961 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 3.41e-04 7.0s
+  ep  85/100 loss 18.4192 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 3.05e-04 6.9s
+  ep  86/100 loss 18.3693 feat_std 0.0310 (1/sqrt(d)=0.0510) lr 2.72e-04 6.9s
+  ep  87/100 loss 18.3641 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 2.40e-04 6.9s
+  ep  88/100 loss 18.3376 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 2.11e-04 6.9s
+  ep  89/100 loss 18.3312 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.84e-04 6.9s
+  ep  90/100 loss 18.3716 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.59e-04 6.9s
+  ep  91/100 loss 18.3243 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.37e-04 7.0s
+  ep  92/100 loss 18.3418 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 1.17e-04 6.9s
+  ep  93/100 loss 18.3290 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 9.88e-05 7.0s
+  ep  94/100 loss 18.3070 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 8.33e-05 7.0s
+  ep  95/100 loss 18.3554 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 7.01e-05 6.9s
+  ep  96/100 loss 18.2705 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 5.93e-05 6.9s
+  ep  97/100 loss 18.3022 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 5.08e-05 6.9s
+  ep  98/100 loss 18.3039 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 4.48e-05 6.9s
+  ep  99/100 loss 18.3123 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 4.12e-05 7.0s
+  ep 100/100 loss 18.2712 feat_std 0.0311 (1/sqrt(d)=0.0510) lr 4.00e-05 6.9s
+[done] B-L-s1-data50: 11.6 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] C-L-s1-data50: 10000 unlabeled imgs, 100 epochs x 39 steps, batch 256, student 6.31M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/100 loss 0.7105 feat_std 0.0248 (1/sqrt(d)=0.0510) lr 4.10e-04 8.5s
+  ep   2/100 loss 0.5496 feat_std 0.0253 (1/sqrt(d)=0.0510) lr 8.10e-04 8.2s
+  ep   3/100 loss 0.5216 feat_std 0.0248 (1/sqrt(d)=0.0510) lr 1.21e-03 8.2s
+  ep   4/100 loss 0.5072 feat_std 0.0244 (1/sqrt(d)=0.0510) lr 1.61e-03 8.2s
+  ep   5/100 loss 0.4877 feat_std 0.0239 (1/sqrt(d)=0.0510) lr 2.01e-03 8.2s
+  ep   6/100 loss 0.4747 feat_std 0.0236 (1/sqrt(d)=0.0510) lr 2.41e-03 8.2s
+  ep   7/100 loss 0.4592 feat_std 0.0234 (1/sqrt(d)=0.0510) lr 2.81e-03 8.2s
+  ep   8/100 loss 0.4445 feat_std 0.0234 (1/sqrt(d)=0.0510) lr 3.21e-03 8.2s
+  ep   9/100 loss 0.4301 feat_std 0.0235 (1/sqrt(d)=0.0510) lr 3.61e-03 8.2s
+  ep  10/100 loss 0.4181 feat_std 0.0239 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  11/100 loss 0.4037 feat_std 0.0242 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  12/100 loss 0.3916 feat_std 0.0247 (1/sqrt(d)=0.0510) lr 4.00e-03 8.2s
+  ep  13/100 loss 0.3809 feat_std 0.0249 (1/sqrt(d)=0.0510) lr 3.99e-03 8.2s
+  ep  14/100 loss 0.3725 feat_std 0.0254 (1/sqrt(d)=0.0510) lr 3.98e-03 8.2s
+  ep  15/100 loss 0.3632 feat_std 0.0258 (1/sqrt(d)=0.0510) lr 3.97e-03 8.2s
+  ep  16/100 loss 0.3548 feat_std 0.0261 (1/sqrt(d)=0.0510) lr 3.96e-03 8.2s
+  ep  17/100 loss 0.3488 feat_std 0.0265 (1/sqrt(d)=0.0510) lr 3.94e-03 8.2s
+  ep  18/100 loss 0.3431 feat_std 0.0270 (1/sqrt(d)=0.0510) lr 3.92e-03 8.2s
+  ep  19/100 loss 0.3333 feat_std 0.0272 (1/sqrt(d)=0.0510) lr 3.90e-03 8.2s
+  ep  20/100 loss 0.3285 feat_std 0.0275 (1/sqrt(d)=0.0510) lr 3.88e-03 8.3s
+  ep  21/100 loss 0.3195 feat_std 0.0278 (1/sqrt(d)=0.0510) lr 3.86e-03 8.2s
+  ep  22/100 loss 0.3156 feat_std 0.0280 (1/sqrt(d)=0.0510) lr 3.83e-03 8.2s
+  ep  23/100 loss 0.3090 feat_std 0.0282 (1/sqrt(d)=0.0510) lr 3.80e-03 8.2s
+  ep  24/100 loss 0.3026 feat_std 0.0285 (1/sqrt(d)=0.0510) lr 3.77e-03 8.2s
+  ep  25/100 loss 0.2988 feat_std 0.0286 (1/sqrt(d)=0.0510) lr 3.73e-03 8.2s
+  ep  26/100 loss 0.2947 feat_std 0.0288 (1/sqrt(d)=0.0510) lr 3.70e-03 8.2s
+  ep  27/100 loss 0.2896 feat_std 0.0290 (1/sqrt(d)=0.0510) lr 3.66e-03 8.2s
+  ep  28/100 loss 0.2858 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 3.62e-03 8.2s
+  ep  29/100 loss 0.2810 feat_std 0.0292 (1/sqrt(d)=0.0510) lr 3.58e-03 8.2s
+  ep  30/100 loss 0.2742 feat_std 0.0295 (1/sqrt(d)=0.0510) lr 3.54e-03 8.2s
+  ep  31/100 loss 0.2710 feat_std 0.0296 (1/sqrt(d)=0.0510) lr 3.49e-03 8.2s
+  ep  32/100 loss 0.2686 feat_std 0.0297 (1/sqrt(d)=0.0510) lr 3.44e-03 8.2s
+  ep  33/100 loss 0.2621 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.40e-03 8.2s
+  ep  34/100 loss 0.2595 feat_std 0.0298 (1/sqrt(d)=0.0510) lr 3.34e-03 8.2s
+  ep  35/100 loss 0.2569 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.29e-03 8.2s
+  ep  36/100 loss 0.2539 feat_std 0.0300 (1/sqrt(d)=0.0510) lr 3.24e-03 8.2s
+  ep  37/100 loss 0.2491 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.18e-03 8.2s
+  ep  38/100 loss 0.2468 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.13e-03 8.2s
+  ep  39/100 loss 0.2421 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.07e-03 8.2s
+  ep  40/100 loss 0.2420 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.01e-03 8.2s
+  ep  41/100 loss 0.2386 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 2.95e-03 8.2s
+  ep  42/100 loss 0.2344 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 2.89e-03 8.3s
+  ep  43/100 loss 0.2321 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.83e-03 8.2s
+  ep  44/100 loss 0.2293 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.76e-03 8.2s
+  ep  45/100 loss 0.2286 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.70e-03 8.2s
+  ep  46/100 loss 0.2235 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.63e-03 8.2s
+  ep  47/100 loss 0.2230 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.57e-03 8.2s
+  ep  48/100 loss 0.2200 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.50e-03 8.2s
+  ep  49/100 loss 0.2182 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.43e-03 8.2s
+  ep  50/100 loss 0.2149 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.36e-03 8.2s
+  ep  51/100 loss 0.2135 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.30e-03 8.2s
+  ep  52/100 loss 0.2102 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 2.23e-03 8.2s
+  ep  53/100 loss 0.2100 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.16e-03 8.2s
+  ep  54/100 loss 0.2073 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.09e-03 8.2s
+  ep  55/100 loss 0.2063 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 2.02e-03 8.2s
+  ep  56/100 loss 0.2048 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.95e-03 8.2s
+  ep  57/100 loss 0.2026 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.88e-03 8.2s
+  ep  58/100 loss 0.1997 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 1.81e-03 8.2s
+  ep  59/100 loss 0.1981 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.74e-03 8.2s
+  ep  60/100 loss 0.1966 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.68e-03 8.2s
+  ep  61/100 loss 0.1950 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.61e-03 8.3s
+  ep  62/100 loss 0.1939 feat_std 0.0305 (1/sqrt(d)=0.0510) lr 1.54e-03 8.2s
+  ep  63/100 loss 0.1924 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.47e-03 8.2s
+  ep  64/100 loss 0.1914 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.41e-03 8.2s
+  ep  65/100 loss 0.1898 feat_std 0.0304 (1/sqrt(d)=0.0510) lr 1.34e-03 8.2s
+  ep  66/100 loss 0.1890 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.28e-03 8.2s
+  ep  67/100 loss 0.1872 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.21e-03 8.2s
+  ep  68/100 loss 0.1861 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.15e-03 8.2s
+  ep  69/100 loss 0.1844 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.09e-03 8.2s
+  ep  70/100 loss 0.1828 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 1.03e-03 8.2s
+  ep  71/100 loss 0.1821 feat_std 0.0303 (1/sqrt(d)=0.0510) lr 9.71e-04 8.2s
+  ep  72/100 loss 0.1816 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 9.13e-04 8.2s
+  ep  73/100 loss 0.1797 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 8.56e-04 8.2s
+  ep  74/100 loss 0.1784 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 8.01e-04 8.2s
+  ep  75/100 loss 0.1778 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 7.47e-04 8.2s
+  ep  76/100 loss 0.1776 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 6.95e-04 8.2s
+  ep  77/100 loss 0.1761 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 6.45e-04 8.2s
+  ep  78/100 loss 0.1752 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 5.96e-04 8.2s
+  ep  79/100 loss 0.1743 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 5.49e-04 8.2s
+  ep  80/100 loss 0.1734 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 5.03e-04 8.2s
+  ep  81/100 loss 0.1729 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 4.60e-04 8.2s
+  ep  82/100 loss 0.1717 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 4.18e-04 8.2s
+  ep  83/100 loss 0.1715 feat_std 0.0302 (1/sqrt(d)=0.0510) lr 3.79e-04 8.2s
+  ep  84/100 loss 0.1710 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.41e-04 8.2s
+  ep  85/100 loss 0.1697 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 3.05e-04 8.2s
+  ep  86/100 loss 0.1691 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 2.72e-04 8.2s
+  ep  87/100 loss 0.1691 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 2.40e-04 8.2s
+  ep  88/100 loss 0.1684 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 2.11e-04 8.2s
+  ep  89/100 loss 0.1682 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.84e-04 8.2s
+  ep  90/100 loss 0.1684 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.59e-04 8.2s
+  ep  91/100 loss 0.1683 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.37e-04 8.3s
+  ep  92/100 loss 0.1661 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 1.17e-04 8.2s
+  ep  93/100 loss 0.1658 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 9.88e-05 8.2s
+  ep  94/100 loss 0.1665 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 8.33e-05 8.2s
+  ep  95/100 loss 0.1665 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 7.01e-05 8.2s
+  ep  96/100 loss 0.1663 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 5.93e-05 8.2s
+  ep  97/100 loss 0.1665 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 5.08e-05 8.2s
+  ep  98/100 loss 0.1661 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 4.48e-05 8.2s
+  ep  99/100 loss 0.1655 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 4.12e-05 8.2s
+  ep 100/100 loss 0.1653 feat_std 0.0301 (1/sqrt(d)=0.0510) lr 4.00e-05 8.2s
+[done] C-L-s1-data50: 13.7 min (teacher forward 8.1 min)
+== 5. features (deterministic eval transform, all encoders A/B/C/D)
+[extract] A-S-s0: train (5000, 192) test (8000, 192) -> features/stl10/A-S-s0.npz
+[extract] A-S-s1: train (5000, 192) test (8000, 192) -> features/stl10/A-S-s1.npz
+[extract] A-S-s2: train (5000, 192) test (8000, 192) -> features/stl10/A-S-s2.npz
+[extract] A-L-s0: train (5000, 384) test (8000, 384) -> features/stl10/A-L-s0.npz
+[extract] A-L-s1: train (5000, 384) test (8000, 384) -> features/stl10/A-L-s1.npz
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s0.npz
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s0.npz
+[extract] B-S-s1: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s1.npz
+[extract] C-S-s1: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s1.npz
+[extract] B-S-s2: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s2.npz
+[extract] C-S-s2: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s2.npz
+[extract] B-L-s0: train (5000, 384) test (8000, 384) -> features/stl10/B-L-s0.npz
+[extract] C-L-s0: train (5000, 384) test (8000, 384) -> features/stl10/C-L-s0.npz
+[extract] B-L-s1: train (5000, 384) test (8000, 384) -> features/stl10/B-L-s1.npz
+[extract] C-L-s1: train (5000, 384) test (8000, 384) -> features/stl10/C-L-s1.npz
+[extract] B-S-s0-data50: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s0-data50.npz
+[extract] C-S-s0-data50: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s0-data50.npz
+[extract] B-S-s1-data50: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s1-data50.npz
+[extract] C-S-s1-data50: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s1-data50.npz
+[extract] B-S-s2-data50: train (5000, 192) test (8000, 192) -> features/stl10/B-S-s2-data50.npz
+[extract] C-S-s2-data50: train (5000, 192) test (8000, 192) -> features/stl10/C-S-s2-data50.npz
+[extract] B-L-s0-data50: train (5000, 384) test (8000, 384) -> features/stl10/B-L-s0-data50.npz
+[extract] C-L-s0-data50: train (5000, 384) test (8000, 384) -> features/stl10/C-L-s0-data50.npz
+[extract] B-L-s1-data50: train (5000, 384) test (8000, 384) -> features/stl10/B-L-s1-data50.npz
+[extract] C-L-s1-data50: train (5000, 384) test (8000, 384) -> features/stl10/C-L-s1-data50.npz
+== 6. collapse check of every row-B run
+
+=== sanity: B-S-s0 ===
+k-NN acc 100% labels: 0.6911  1% labels: 0.4484  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0446 (x sqrt(d) = 0.619; 1 = isotropic, ~0 = collapsed)
+effective rank: 43.2 / 192
+k-means NMI: 0.4200  ARI: 0.2765
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-S-s1 ===
+k-NN acc 100% labels: 0.7011  1% labels: 0.4355  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0453 (x sqrt(d) = 0.628; 1 = isotropic, ~0 = collapsed)
+effective rank: 43.1 / 192
+k-means NMI: 0.4269  ARI: 0.2832
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-S-s2 ===
+k-NN acc 100% labels: 0.6929  1% labels: 0.4301  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0447 (x sqrt(d) = 0.619; 1 = isotropic, ~0 = collapsed)
+effective rank: 44.0 / 192
+k-means NMI: 0.4279  ARI: 0.2913
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-L-s0 ===
+k-NN acc 100% labels: 0.7248  1% labels: 0.4811  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0342 (x sqrt(d) = 0.671; 1 = isotropic, ~0 = collapsed)
+effective rank: 62.8 / 384
+k-means NMI: 0.4699  ARI: 0.3217
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-L-s1 ===
+k-NN acc 100% labels: 0.7249  1% labels: 0.4605  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0346 (x sqrt(d) = 0.678; 1 = isotropic, ~0 = collapsed)
+effective rank: 63.8 / 384
+k-means NMI: 0.4577  ARI: 0.3075
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-S-s0-data50 ===
+k-NN acc 100% labels: 0.6484  1% labels: 0.3932  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0412 (x sqrt(d) = 0.570; 1 = isotropic, ~0 = collapsed)
+effective rank: 33.6 / 192
+k-means NMI: 0.3543  ARI: 0.2368
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-S-s1-data50 ===
+k-NN acc 100% labels: 0.6451  1% labels: 0.4049  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0413 (x sqrt(d) = 0.572; 1 = isotropic, ~0 = collapsed)
+effective rank: 35.6 / 192
+k-means NMI: 0.3512  ARI: 0.2321
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-S-s2-data50 ===
+k-NN acc 100% labels: 0.6418  1% labels: 0.4015  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0421 (x sqrt(d) = 0.584; 1 = isotropic, ~0 = collapsed)
+effective rank: 35.8 / 192
+k-means NMI: 0.3732  ARI: 0.2393
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-L-s0-data50 ===
+k-NN acc 100% labels: 0.6689  1% labels: 0.4174  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0312 (x sqrt(d) = 0.612; 1 = isotropic, ~0 = collapsed)
+effective rank: 46.0 / 384
+k-means NMI: 0.3942  ARI: 0.2768
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+
+=== sanity: B-L-s1-data50 ===
+k-NN acc 100% labels: 0.6715  1% labels: 0.4255  (chance 0.100)
+per-dim std of L2-normalised embeddings: 0.0307 (x sqrt(d) = 0.602; 1 = isotropic, ~0 = collapsed)
+effective rank: 45.0 / 384
+k-means NMI: 0.3976  ARI: 0.2569
+  [PASS] knn_above_2x_chance
+  [PASS] emb_std_not_collapsed
+  [PASS] kmeans_nmi_above_0.1
+== 7. probes: tune C/gamma once on B, freeze; then evaluate every encoder
+[tune] frozen probe hyper-parameters (on B-S-s0): {'tuned_on': 'B-S-s0', 'fraction': 1.0, 'cv_folds': 5, 'linear_C': 0.01, 'linear_cv_acc': np.float64(0.7196), 'rbf_C': 10.0, 'rbf_gamma': 0.008, 'rbf_cv_acc': np.float64(0.7478)}
+[probe] A-S-s0: linear-SVM 1%:0.184 10%:0.241 50%:0.299 100%:0.323
+[probe] A-S-s1: linear-SVM 1%:0.182 10%:0.252 50%:0.303 100%:0.321
+[probe] A-S-s2: linear-SVM 1%:0.172 10%:0.244 50%:0.305 100%:0.321
+[probe] A-L-s0: linear-SVM 1%:0.193 10%:0.244 50%:0.315 100%:0.345
+[probe] A-L-s1: linear-SVM 1%:0.187 10%:0.249 50%:0.317 100%:0.351
+[probe] B-S-s0: linear-SVM 1%:0.528 10%:0.651 50%:0.713 100%:0.730
+[probe] C-S-s0: linear-SVM 1%:0.705 10%:0.835 50%:0.874 100%:0.886
+[probe] B-S-s1: linear-SVM 1%:0.515 10%:0.656 50%:0.714 100%:0.725
+[probe] C-S-s1: linear-SVM 1%:0.708 10%:0.838 50%:0.877 100%:0.888
+[probe] B-S-s2: linear-SVM 1%:0.519 10%:0.649 50%:0.710 100%:0.726
+[probe] C-S-s2: linear-SVM 1%:0.712 10%:0.838 50%:0.874 100%:0.883
+[probe] B-L-s0: linear-SVM 1%:0.569 10%:0.684 50%:0.743 100%:0.763
+[probe] C-L-s0: linear-SVM 1%:0.784 10%:0.879 50%:0.911 100%:0.924
+[probe] B-L-s1: linear-SVM 1%:0.566 10%:0.681 50%:0.741 100%:0.758
+[probe] C-L-s1: linear-SVM 1%:0.788 10%:0.882 50%:0.911 100%:0.919
+[probe] B-S-s0-data50: linear-SVM 1%:0.448 10%:0.605 50%:0.665 100%:0.682
+[probe] C-S-s0-data50: linear-SVM 1%:0.668 10%:0.794 50%:0.837 100%:0.849
+[probe] B-S-s1-data50: linear-SVM 1%:0.452 10%:0.611 50%:0.671 100%:0.685
+[probe] C-S-s1-data50: linear-SVM 1%:0.655 10%:0.785 50%:0.835 100%:0.852
+[probe] B-S-s2-data50: linear-SVM 1%:0.451 10%:0.604 50%:0.664 100%:0.680
+[probe] C-S-s2-data50: linear-SVM 1%:0.657 10%:0.789 50%:0.834 100%:0.846
+[probe] B-L-s0-data50: linear-SVM 1%:0.468 10%:0.622 50%:0.700 100%:0.719
+[probe] C-L-s0-data50: linear-SVM 1%:0.736 10%:0.832 50%:0.873 100%:0.884
+[probe] B-L-s1-data50: linear-SVM 1%:0.478 10%:0.625 50%:0.698 100%:0.717
+[probe] C-L-s1-data50: linear-SVM 1%:0.725 10%:0.829 50%:0.871 100%:0.880
+[probe] D: linear-SVM 1%:0.957 10%:0.978 50%:0.984 100%:0.987
+          encoder  kmeans_nmi  kmeans_ari  emb_std_x_sqrt_d  effective_rank
+0          A-S-s0    0.093754    0.038438          0.135087        7.210917
+1          A-S-s1    0.065817    0.030176          0.151446        6.162024
+2          A-S-s2    0.083532    0.036813          0.188837        4.289460
+3          A-L-s0    0.113546    0.054672          0.155594        6.277325
+4          A-L-s1    0.098261    0.044250          0.199230        5.229565
+5          B-S-s0    0.419996    0.276532          0.618506       43.207306
+6          C-S-s0    0.596035    0.455987          0.472163       71.664986
+7          B-S-s1    0.426873    0.283169          0.627758       43.056690
+8          C-S-s1    0.568036    0.447292          0.463282       70.360268
+9          B-S-s2    0.427905    0.291346          0.619277       44.048843
+10         C-S-s2    0.576304    0.470064          0.469337       70.561623
+11         B-L-s0    0.469878    0.321749          0.670887       62.826534
+12         C-L-s0    0.728464    0.685891          0.547307      115.883507
+13         B-L-s1    0.457733    0.307532          0.678039       63.839741
+14         C-L-s1    0.694310    0.606019          0.544532      116.751244
+15  B-S-s0-data50    0.354327    0.236754          0.570217       33.620014
+16  C-S-s0-data50    0.549166    0.440359          0.482932       71.774216
+17  B-S-s1-data50    0.351250    0.232053          0.572373       35.610359
+18  C-S-s1-data50    0.550095    0.453885          0.496432       71.575714
+19  B-S-s2-data50    0.373182    0.239262          0.583891       35.776211
+20  C-S-s2-data50    0.542172    0.438704          0.497760       71.770546
+21  B-L-s0-data50    0.394169    0.276800          0.611518       45.988770
+22  C-L-s0-data50    0.634887    0.531941          0.568675      117.153152
+23  B-L-s1-data50    0.397584    0.256948          0.601964       45.045536
+24  C-L-s1-data50    0.634722    0.541962          0.555647      117.340614
+25              D    0.902868    0.881523          0.904337      127.780884
+[tsne] A-S-s0
+[tsne] A-S-s1
+[tsne] A-S-s2
+[tsne] A-L-s0
+[tsne] A-L-s1
+[tsne] B-S-s0
+[tsne] C-S-s0
+[tsne] B-S-s1
+[tsne] C-S-s1
+[tsne] B-S-s2
+[tsne] C-S-s2
+[tsne] B-L-s0
+[tsne] C-L-s0
+[tsne] B-L-s1
+[tsne] C-L-s1
+[tsne] D
+== 8. model profile, tables, figures
+{'model': 'student-S', 'params_M': 1.578504, 'feat_dim': 192, 'input_res': 96, 'GFLOPs_per_img': 0.377229312, 'latency_ms_batch256': 22.126176680030767, 'latency_ms_per_img_batched': 0.08643037765637018, 'latency_ms_batch1': 0.5004697399999714, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132', 'precision': 'fp32'}
+{'model': 'student-L', 'params_M': 6.305424, 'feat_dim': 384, 'input_res': 96, 'GFLOPs_per_img': 1.50294528, 'latency_ms_batch256': 52.35980592005944, 'latency_ms_per_img_batched': 0.2045304918752322, 'latency_ms_batch1': 0.7506721599929733, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132', 'precision': 'fp32'}
+{'model': 'resnet18 (timm, reference)', 'params_M': 11.176512, 'feat_dim': 512, 'input_res': 96, 'GFLOPs_per_img': 0.666206208, 'latency_ms_batch256': 21.98247297994385, 'latency_ms_per_img_batched': 0.08586903507790566, 'latency_ms_batch1': 1.3312457800202537, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132', 'precision': 'fp32'}
+{'model': 'teacher vit_small_patch16_224.dino', 'params_M': 21.665664, 'feat_dim': 384, 'input_res': 224, 'GFLOPs_per_img': 9.196996608, 'latency_ms_batch256': 467.5580982800602, 'latency_ms_per_img_batched': 1.8263988214064852, 'latency_ms_batch1': 3.4431506999681005, 'device': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132', 'precision': 'fp32'}
+                             model  params_M  feat_dim  input_res  GFLOPs_per_img  latency_ms_batch256  latency_ms_per_img_batched  latency_ms_batch1 precision
+                         student-S  1.578504       192         96        0.377229            22.126177                    0.086430           0.500470      fp32
+                         student-L  6.305424       384         96        1.502945            52.359806                    0.204530           0.750672      fp32
+        resnet18 (timm, reference) 11.176512       512         96        0.666206            21.982473                    0.085869           1.331246      fp32
+teacher vit_small_patch16_224.dino 21.665664       384        224        9.196997           467.558098                    1.826399           3.443151      fp32
+saved results/stl10/model_profile.csv
+# Results — stl10
+
+Teacher: `vit_small_patch16_224.dino`; row B objective: VICReg; unlabeled subset: 20000 images; epochs: 100; batch: 256.
+
+## Encoders (parameters, FLOPs, latency)
+
+| model | params_M | feat_dim | input_res | GFLOPs_per_img | latency_ms_batch256 | latency_ms_per_img_batched | latency_ms_batch1 | precision |
+|---|---|---|---|---|---|---|---|---|
+| student-S | 1.5785 | 192 | 96 | 0.3772 | 22.1262 | 0.0864 | 0.5005 | fp32 |
+| student-L | 6.3054 | 384 | 96 | 1.5029 | 52.3598 | 0.2045 | 0.7507 | fp32 |
+| resnet18 (timm, reference) | 11.1765 | 512 | 96 | 0.6662 | 21.9825 | 0.0859 | 1.3312 | fp32 |
+| teacher vit_small_patch16_224.dino | 21.6657 | 384 | 224 | 9.1970 | 467.5581 | 1.8264 | 3.4432 | fp32 |
+
+Device: NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132; precision fp32.
+
+## Main table: accuracy (mean ± std over seeds × labeled draws)
+
+| probe | group | params | n | 0.01 | 0.1 | 0.5 | 1.0 |
+|---|---|---|---|---|---|---|---|
+| knn | A-L | 6305424 | 6 | 0.1846 ± 0.0062 | 0.2394 ± 0.0046 | 0.2771 ± 0.0029 | 0.2885 ± 0.0005 |
+| knn | A-S | 1578504 | 9 | 0.1721 ± 0.0078 | 0.2269 ± 0.0069 | 0.2604 ± 0.0047 | 0.2678 ± 0.0027 |
+| knn | B-L | 6305424 | 6 | 0.5231 ± 0.0071 | 0.6574 ± 0.0047 | 0.7099 ± 0.0019 | 0.7248 ± 0.0001 |
+| knn | B-S | 1578504 | 9 | 0.4842 ± 0.0122 | 0.6210 ± 0.0077 | 0.6777 ± 0.0032 | 0.6950 ± 0.0046 |
+| knn | C-L | 6305424 | 6 | 0.7038 ± 0.0163 | 0.8506 ± 0.0038 | 0.8920 ± 0.0013 | 0.9042 ± 0.0017 |
+| knn | C-S | 1578504 | 9 | 0.6397 ± 0.0129 | 0.7949 ± 0.0055 | 0.8458 ± 0.0035 | 0.8603 ± 0.0024 |
+| knn | D | 21665664 | 3 | 0.9176 ± 0.0145 | 0.9704 ± 0.0040 | 0.9830 ± 0.0007 | 0.9849 ± 0.0000 |
+| linear_svm | A-L | 6305424 | 6 | 0.1898 ± 0.0106 | 0.2462 ± 0.0068 | 0.3159 ± 0.0036 | 0.3478 ± 0.0031 |
+| linear_svm | A-S | 1578504 | 9 | 0.1793 ± 0.0103 | 0.2459 ± 0.0079 | 0.3024 ± 0.0045 | 0.3219 ± 0.0010 |
+| linear_svm | B-L | 6305424 | 6 | 0.5672 ± 0.0047 | 0.6825 ± 0.0037 | 0.7419 ± 0.0023 | 0.7608 ± 0.0027 |
+| linear_svm | B-S | 1578504 | 9 | 0.5203 ± 0.0101 | 0.6520 ± 0.0080 | 0.7124 ± 0.0049 | 0.7270 ± 0.0021 |
+| linear_svm | C-L | 6305424 | 6 | 0.7862 ± 0.0228 | 0.8807 ± 0.0034 | 0.9111 ± 0.0021 | 0.9212 ± 0.0025 |
+| linear_svm | C-S | 1578504 | 9 | 0.7086 ± 0.0150 | 0.8369 ± 0.0026 | 0.8749 ± 0.0021 | 0.8857 ± 0.0019 |
+| linear_svm | D | 21665664 | 3 | 0.9568 ± 0.0027 | 0.9785 ± 0.0014 | 0.9843 ± 0.0007 | 0.9869 ± 0.0000 |
+| rbf_svm | A-L | 6305424 | 6 | 0.1850 ± 0.0108 | 0.2573 ± 0.0041 | 0.3163 ± 0.0021 | 0.3415 ± 0.0055 |
+| rbf_svm | A-S | 1578504 | 9 | 0.1747 ± 0.0068 | 0.2502 ± 0.0070 | 0.2935 ± 0.0045 | 0.3136 ± 0.0040 |
+| rbf_svm | B-L | 6305424 | 6 | 0.5250 ± 0.0268 | 0.6753 ± 0.0073 | 0.7465 ± 0.0040 | 0.7674 ± 0.0010 |
+| rbf_svm | B-S | 1578504 | 9 | 0.5269 ± 0.0122 | 0.6639 ± 0.0059 | 0.7300 ± 0.0029 | 0.7528 ± 0.0023 |
+| rbf_svm | C-L | 6305424 | 6 | 0.6691 ± 0.0179 | 0.8187 ± 0.0044 | 0.8822 ± 0.0022 | 0.9040 ± 0.0022 |
+| rbf_svm | C-S | 1578504 | 9 | 0.6859 ± 0.0146 | 0.8348 ± 0.0031 | 0.8840 ± 0.0025 | 0.8994 ± 0.0008 |
+| rbf_svm | D | 21665664 | 3 | 0.8216 ± 0.0413 | 0.8962 ± 0.0165 | 0.9538 ± 0.0027 | 0.9699 ± 0.0000 |
+
+## Individual runs (linear SVM, mean over the 3 draws)
+
+| group | seed | 0.01 | 0.1 | 0.5 | 1.0 |
+|---|---|---|---|---|---|
+| B-L | 0 | 0.5690 | 0.6838 | 0.7426 | 0.7632 |
+| B-L | 1 | 0.5655 | 0.6811 | 0.7412 | 0.7584 |
+| B-S | 0 | 0.5278 | 0.6508 | 0.7126 | 0.7298 |
+| B-S | 1 | 0.5145 | 0.6564 | 0.7143 | 0.7255 |
+| B-S | 2 | 0.5187 | 0.6490 | 0.7104 | 0.7256 |
+| C-L | 0 | 0.7842 | 0.8791 | 0.9114 | 0.9235 |
+| C-L | 1 | 0.7882 | 0.8823 | 0.9108 | 0.9189 |
+| C-S | 0 | 0.7051 | 0.8347 | 0.8744 | 0.8858 |
+| C-S | 1 | 0.7083 | 0.8385 | 0.8766 | 0.8879 |
+| C-S | 2 | 0.7123 | 0.8376 | 0.8736 | 0.8834 |
+
+## C − B gap (spread = sqrt(std_B² + std_C²))
+
+| size | fraction | probe | params | mean_C | std_C | mean_B | std_B | gap | spread | conclusive |
+|---|---|---|---|---|---|---|---|---|---|---|
+| L | 0.0100 | knn | 6305424 | 0.7038 | 0.0163 | 0.5231 | 0.0071 | 0.1807 | 0.0178 | True |
+| L | 0.0100 | linear_svm | 6305424 | 0.7862 | 0.0228 | 0.5672 | 0.0047 | 0.2190 | 0.0232 | True |
+| L | 0.0100 | rbf_svm | 6305424 | 0.6691 | 0.0179 | 0.5250 | 0.0268 | 0.1441 | 0.0323 | True |
+| L | 0.1000 | knn | 6305424 | 0.8506 | 0.0038 | 0.6574 | 0.0047 | 0.1932 | 0.0060 | True |
+| L | 0.1000 | linear_svm | 6305424 | 0.8807 | 0.0034 | 0.6825 | 0.0037 | 0.1983 | 0.0050 | True |
+| L | 0.1000 | rbf_svm | 6305424 | 0.8187 | 0.0044 | 0.6753 | 0.0073 | 0.1434 | 0.0085 | True |
+| L | 0.5000 | knn | 6305424 | 0.8920 | 0.0013 | 0.7099 | 0.0019 | 0.1822 | 0.0023 | True |
+| L | 0.5000 | linear_svm | 6305424 | 0.9111 | 0.0021 | 0.7419 | 0.0023 | 0.1692 | 0.0031 | True |
+| L | 0.5000 | rbf_svm | 6305424 | 0.8822 | 0.0022 | 0.7465 | 0.0040 | 0.1356 | 0.0046 | True |
+| L | 1.0000 | knn | 6305424 | 0.9042 | 0.0017 | 0.7248 | 0.0001 | 0.1794 | 0.0017 | True |
+| L | 1.0000 | linear_svm | 6305424 | 0.9212 | 0.0025 | 0.7608 | 0.0027 | 0.1604 | 0.0037 | True |
+| L | 1.0000 | rbf_svm | 6305424 | 0.9040 | 0.0022 | 0.7674 | 0.0010 | 0.1366 | 0.0024 | True |
+| S | 0.0100 | knn | 1578504 | 0.6397 | 0.0129 | 0.4842 | 0.0122 | 0.1554 | 0.0178 | True |
+| S | 0.0100 | linear_svm | 1578504 | 0.7086 | 0.0150 | 0.5203 | 0.0101 | 0.1883 | 0.0181 | True |
+| S | 0.0100 | rbf_svm | 1578504 | 0.6859 | 0.0146 | 0.5269 | 0.0122 | 0.1590 | 0.0191 | True |
+| S | 0.1000 | knn | 1578504 | 0.7949 | 0.0055 | 0.6210 | 0.0077 | 0.1739 | 0.0095 | True |
+| S | 0.1000 | linear_svm | 1578504 | 0.8369 | 0.0026 | 0.6520 | 0.0080 | 0.1849 | 0.0085 | True |
+| S | 0.1000 | rbf_svm | 1578504 | 0.8348 | 0.0031 | 0.6639 | 0.0059 | 0.1710 | 0.0067 | True |
+| S | 0.5000 | knn | 1578504 | 0.8458 | 0.0035 | 0.6777 | 0.0032 | 0.1680 | 0.0047 | True |
+| S | 0.5000 | linear_svm | 1578504 | 0.8749 | 0.0021 | 0.7124 | 0.0049 | 0.1624 | 0.0053 | True |
+| S | 0.5000 | rbf_svm | 1578504 | 0.8840 | 0.0025 | 0.7300 | 0.0029 | 0.1540 | 0.0038 | True |
+| S | 1.0000 | knn | 1578504 | 0.8603 | 0.0024 | 0.6950 | 0.0046 | 0.1653 | 0.0052 | True |
+| S | 1.0000 | linear_svm | 1578504 | 0.8857 | 0.0019 | 0.7270 | 0.0021 | 0.1587 | 0.0029 | True |
+| S | 1.0000 | rbf_svm | 1578504 | 0.8994 | 0.0008 | 0.7528 | 0.0023 | 0.1466 | 0.0024 | True |
+
+## How much of the teacher survives (C / D)
+
+| group | fraction | probe | mean | teacher_mean | retention_C_over_D |
+|---|---|---|---|---|---|
+| C-L | 0.0100 | knn | 0.7038 | 0.9176 | 0.7670 |
+| C-L | 0.0100 | linear_svm | 0.7862 | 0.9568 | 0.8217 |
+| C-L | 0.0100 | rbf_svm | 0.6691 | 0.8216 | 0.8143 |
+| C-L | 0.1000 | knn | 0.8506 | 0.9704 | 0.8765 |
+| C-L | 0.1000 | linear_svm | 0.8807 | 0.9785 | 0.9001 |
+| C-L | 0.1000 | rbf_svm | 0.8187 | 0.8962 | 0.9135 |
+| C-L | 0.5000 | knn | 0.8920 | 0.9830 | 0.9075 |
+| C-L | 0.5000 | linear_svm | 0.9111 | 0.9843 | 0.9256 |
+| C-L | 0.5000 | rbf_svm | 0.8822 | 0.9538 | 0.9249 |
+| C-L | 1.0000 | knn | 0.9042 | 0.9849 | 0.9181 |
+| C-L | 1.0000 | linear_svm | 0.9212 | 0.9869 | 0.9334 |
+| C-L | 1.0000 | rbf_svm | 0.9040 | 0.9699 | 0.9321 |
+| C-S | 0.0100 | knn | 0.6397 | 0.9176 | 0.6971 |
+| C-S | 0.0100 | linear_svm | 0.7086 | 0.9568 | 0.7406 |
+| C-S | 0.0100 | rbf_svm | 0.6859 | 0.8216 | 0.8348 |
+| C-S | 0.1000 | knn | 0.7949 | 0.9704 | 0.8191 |
+| C-S | 0.1000 | linear_svm | 0.8369 | 0.9785 | 0.8554 |
+| C-S | 0.1000 | rbf_svm | 0.8348 | 0.8962 | 0.9315 |
+| C-S | 0.5000 | knn | 0.8458 | 0.9830 | 0.8604 |
+| C-S | 0.5000 | linear_svm | 0.8749 | 0.9843 | 0.8888 |
+| C-S | 0.5000 | rbf_svm | 0.8840 | 0.9538 | 0.9268 |
+| C-S | 1.0000 | knn | 0.8603 | 0.9849 | 0.8735 |
+| C-S | 1.0000 | linear_svm | 0.8857 | 0.9869 | 0.8974 |
+| C-S | 1.0000 | rbf_svm | 0.8994 | 0.9699 | 0.9273 |
+
+## Ablation grid: C − B gap, linear SVM (rows: label fraction × unlabeled-data setting)
+
+| fraction | tag | L | S |
+|---|---|---|---|
+| 0.0100 | data50 | 0.2574 | 0.2097 |
+| 0.0100 | default | 0.2190 | 0.1883 |
+| 0.1000 | data50 | 0.2073 | 0.1828 |
+| 0.1000 | default | 0.1983 | 0.1849 |
+| 0.5000 | data50 | 0.1737 | 0.1683 |
+| 0.5000 | default | 0.1692 | 0.1624 |
+| 1.0000 | data50 | 0.1636 | 0.1667 |
+| 1.0000 | default | 0.1604 | 0.1587 |
+
+## Training cost per run (mean over seeds)
+
+| row | size | tag | gpu_hours | teacher_fwd_gpu_hours | runs |
+|---|---|---|---|---|---|
+| B | L |  | 0.3912 | 0.0000 | 2 |
+| B | L | data50 | 0.1928 | 0.0000 | 2 |
+| B | S |  | 0.2177 | 0.0000 | 3 |
+| B | S | data50 | 0.1081 | 0.0000 | 3 |
+| C | L |  | 0.4631 | 0.2734 | 2 |
+| C | L | data50 | 0.2287 | 0.1356 | 2 |
+| C | S |  | 0.3745 | 0.2722 | 3 |
+| C | S | data50 | 0.1856 | 0.1352 | 3 |
+
+Total measured GPU-hours (all trainings): 5.21; device: NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+
+## Is the detour worth it? accuracy gained over A per GPU-hour (linear SVM)
+
+| size | fraction | B_gain_over_A | C_gain_over_A | B_gpu_h | C_gpu_h | B_gain_per_gpu_h | C_gain_per_gpu_h_excl_pretrain | C_gain_per_gpu_h_incl_pretrain |
+|---|---|---|---|---|---|---|---|---|
+| S | 0.0100 | 0.3410 | 0.5293 | 0.2177 | 0.3745 | 1.5663 | 1.4133 | 0.0002 |
+| S | 0.1000 | 0.4062 | 0.5911 | 0.2177 | 0.3745 | 1.8657 | 1.5784 | 0.0002 |
+| S | 0.5000 | 0.4100 | 0.5725 | 0.2177 | 0.3745 | 1.8833 | 1.5287 | 0.0002 |
+| S | 1.0000 | 0.4050 | 0.5637 | 0.2177 | 0.3745 | 1.8605 | 1.5054 | 0.0002 |
+| L | 0.0100 | 0.3774 | 0.5964 | 0.3912 | 0.4631 | 0.9649 | 1.2879 | 0.0002 |
+| L | 0.1000 | 0.4362 | 0.6345 | 0.3912 | 0.4631 | 1.1152 | 1.3702 | 0.0002 |
+| L | 0.5000 | 0.4260 | 0.5952 | 0.3912 | 0.4631 | 1.0892 | 1.2854 | 0.0002 |
+| L | 1.0000 | 0.4131 | 0.5734 | 0.3912 | 0.4631 | 1.0560 | 1.2383 | 0.0002 |
+
+Teacher pretraining GPU-hours: 3098
+
+## Unsupervised diagnostics (test split): k-means NMI/ARI, embedding spread
+
+| group | kmeans_nmi mean | kmeans_nmi std | kmeans_ari mean | kmeans_ari std | emb_std_x_sqrt_d mean | emb_std_x_sqrt_d std | effective_rank mean | effective_rank std |
+|---|---|---|---|---|---|---|---|---|
+| A-L | 0.1059 | 0.0108 | 0.0495 | 0.0074 | 0.1774 | 0.0309 | 5.7534 | 0.7409 |
+| A-S | 0.0810 | 0.0141 | 0.0351 | 0.0044 | 0.1585 | 0.0276 | 5.8875 | 1.4800 |
+| B-L | 0.4638 | 0.0086 | 0.3146 | 0.0101 | 0.6745 | 0.0051 | 63.3331 | 0.7164 |
+| B-L-data50 | 0.3959 | 0.0024 | 0.2669 | 0.0140 | 0.6067 | 0.0068 | 45.5172 | 0.6670 |
+| B-S | 0.4249 | 0.0043 | 0.2837 | 0.0074 | 0.6218 | 0.0051 | 43.4376 | 0.5347 |
+| B-S-data50 | 0.3596 | 0.0119 | 0.2360 | 0.0037 | 0.5755 | 0.0074 | 35.0022 | 1.1999 |
+| C-L | 0.7114 | 0.0242 | 0.6460 | 0.0565 | 0.5459 | 0.0020 | 116.3174 | 0.6136 |
+| C-L-data50 | 0.6348 | 0.0001 | 0.5370 | 0.0071 | 0.5622 | 0.0092 | 117.2469 | 0.1326 |
+| C-S | 0.5801 | 0.0144 | 0.4578 | 0.0115 | 0.4683 | 0.0045 | 70.8623 | 0.7024 |
+| C-S-data50 | 0.5471 | 0.0043 | 0.4443 | 0.0083 | 0.4924 | 0.0082 | 71.7068 | 0.1136 |
+| D | 0.9029 | nan | 0.8815 | nan | 0.9043 | nan | 127.7809 | nan |
+
+
+saved results/stl10/tables.md
+figures in results/stl10/figures: ['ablation_grid.png', 'gap_vs_params.png', 'label_efficiency_knn.png', 'label_efficiency_linear_svm.png', 'label_efficiency_rbf_svm.png', 'projection_tsne_L.png', 'projection_tsne_S.png', 'training_curves.png']
+done: see results/stl10

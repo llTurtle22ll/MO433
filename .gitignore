@@ -6,3 +6,4 @@ runs/
 features/
 results/smoke/
 *.pt
+results/*/sweep/*/

@@ -1,0 +1,23 @@
+{
+  "encoder": "B-L-s1-data50",
+  "chance": 0.1,
+  "knn_acc_100pct": 0.6715,
+  "knn_acc_1pct": 0.4255,
+  "row": "B",
+  "size": "L",
+  "seed": 1,
+  "tag": "data50",
+  "params": 6305424,
+  "kmeans_nmi": 0.3975838803192399,
+  "kmeans_ari": 0.25694761868523064,
+  "emb_std_mean": 0.030718838796019554,
+  "emb_std_x_sqrt_d": 0.6019638443284787,
+  "effective_rank": 45.045536041259766,
+  "feat_dim": 384,
+  "checks": {
+    "knn_above_2x_chance": true,
+    "emb_std_not_collapsed": true,
+    "kmeans_nmi_above_0.1": true
+  },
+  "passed": true
+}

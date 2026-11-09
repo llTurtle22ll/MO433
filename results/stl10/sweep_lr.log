@@ -1,0 +1,302 @@
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[train] B-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 21.9928 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 2.53e-04 8.3s
+  ep   2/20 loss 21.4229 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 5.00e-04 7.9s
+  ep   3/20 loss 21.2500 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 4.96e-04 7.8s
+  ep   4/20 loss 21.0698 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.85e-04 7.8s
+  ep   5/20 loss 20.9536 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 4.67e-04 7.9s
+  ep   6/20 loss 20.8287 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.42e-04 7.9s
+  ep   7/20 loss 20.7442 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 4.12e-04 7.9s
+  ep   8/20 loss 20.6568 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 3.76e-04 7.9s
+  ep   9/20 loss 20.5767 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.37e-04 7.9s
+  ep  10/20 loss 20.5114 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 2.95e-04 8.1s
+  ep  11/20 loss 20.4547 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 2.53e-04 8.0s
+  ep  12/20 loss 20.4103 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.10e-04 8.0s
+  ep  13/20 loss 20.3615 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 1.68e-04 8.0s
+  ep  14/20 loss 20.3127 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.29e-04 8.0s
+  ep  15/20 loss 20.2921 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 9.34e-05 8.0s
+  ep  16/20 loss 20.2509 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 6.29e-05 8.0s
+  ep  17/20 loss 20.2031 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 3.82e-05 8.0s
+  ep  18/20 loss 20.1847 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.99e-05 8.0s
+  ep  19/20 loss 20.1944 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 8.76e-06 8.0s
+  ep  20/20 loss 20.1770 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 5.00e-06 8.0s
+[done] B-S-s0: 2.7 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=5e-4_ep20/features/B-S-s0.npz
+[sweep] train.lr=5e-4 row B: CV k-NN 0.4328
+[train] C-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 0.6984 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 2.53e-04 13.6s
+  ep   2/20 loss 0.5439 feat_std 0.0367 (1/sqrt(d)=0.0722) lr 5.00e-04 13.6s
+  ep   3/20 loss 0.5115 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 4.96e-04 13.6s
+  ep   4/20 loss 0.4898 feat_std 0.0345 (1/sqrt(d)=0.0722) lr 4.85e-04 13.9s
+  ep   5/20 loss 0.4737 feat_std 0.0336 (1/sqrt(d)=0.0722) lr 4.67e-04 13.8s
+  ep   6/20 loss 0.4605 feat_std 0.0328 (1/sqrt(d)=0.0722) lr 4.42e-04 13.8s
+  ep   7/20 loss 0.4478 feat_std 0.0322 (1/sqrt(d)=0.0722) lr 4.12e-04 13.8s
+  ep   8/20 loss 0.4392 feat_std 0.0317 (1/sqrt(d)=0.0722) lr 3.76e-04 13.8s
+  ep   9/20 loss 0.4295 feat_std 0.0315 (1/sqrt(d)=0.0722) lr 3.37e-04 13.8s
+  ep  10/20 loss 0.4215 feat_std 0.0313 (1/sqrt(d)=0.0722) lr 2.95e-04 13.8s
+  ep  11/20 loss 0.4149 feat_std 0.0311 (1/sqrt(d)=0.0722) lr 2.53e-04 13.8s
+  ep  12/20 loss 0.4104 feat_std 0.0310 (1/sqrt(d)=0.0722) lr 2.10e-04 13.8s
+  ep  13/20 loss 0.4039 feat_std 0.0309 (1/sqrt(d)=0.0722) lr 1.68e-04 13.7s
+  ep  14/20 loss 0.4007 feat_std 0.0309 (1/sqrt(d)=0.0722) lr 1.29e-04 13.8s
+  ep  15/20 loss 0.3957 feat_std 0.0309 (1/sqrt(d)=0.0722) lr 9.34e-05 13.7s
+  ep  16/20 loss 0.3944 feat_std 0.0308 (1/sqrt(d)=0.0722) lr 6.29e-05 13.7s
+  ep  17/20 loss 0.3920 feat_std 0.0308 (1/sqrt(d)=0.0722) lr 3.82e-05 13.7s
+  ep  18/20 loss 0.3903 feat_std 0.0308 (1/sqrt(d)=0.0722) lr 1.99e-05 13.7s
+  ep  19/20 loss 0.3895 feat_std 0.0308 (1/sqrt(d)=0.0722) lr 8.76e-06 13.7s
+  ep  20/20 loss 0.3891 feat_std 0.0308 (1/sqrt(d)=0.0722) lr 5.00e-06 13.7s
+[done] C-S-s0: 4.6 min (teacher forward 3.3 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=5e-4_ep20/features/C-S-s0.npz
+[sweep] train.lr=5e-4 row C: CV k-NN 0.6092
+[train] B-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 21.8751 feat_std 0.0355 (1/sqrt(d)=0.0722) lr 5.06e-04 8.0s
+  ep   2/20 loss 21.3673 feat_std 0.0372 (1/sqrt(d)=0.0722) lr 1.00e-03 7.9s
+  ep   3/20 loss 21.1623 feat_std 0.0385 (1/sqrt(d)=0.0722) lr 9.92e-04 8.0s
+  ep   4/20 loss 20.9864 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 9.70e-04 7.9s
+  ep   5/20 loss 20.8578 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 9.34e-04 7.9s
+  ep   6/20 loss 20.7306 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 8.84e-04 7.9s
+  ep   7/20 loss 20.6480 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 8.23e-04 7.9s
+  ep   8/20 loss 20.5548 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 7.52e-04 8.0s
+  ep   9/20 loss 20.4589 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 6.74e-04 8.0s
+  ep  10/20 loss 20.3764 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 5.91e-04 8.0s
+  ep  11/20 loss 20.3055 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 5.05e-04 7.9s
+  ep  12/20 loss 20.2549 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 4.19e-04 8.0s
+  ep  13/20 loss 20.1937 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 3.36e-04 7.9s
+  ep  14/20 loss 20.1369 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 2.58e-04 7.9s
+  ep  15/20 loss 20.0980 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.87e-04 8.0s
+  ep  16/20 loss 20.0493 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.26e-04 7.9s
+  ep  17/20 loss 19.9866 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 7.63e-05 7.9s
+  ep  18/20 loss 19.9593 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 3.99e-05 8.0s
+  ep  19/20 loss 19.9705 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.75e-05 7.9s
+  ep  20/20 loss 19.9465 feat_std 0.0375 (1/sqrt(d)=0.0722) lr 1.00e-05 7.9s
+[done] B-S-s0: 2.7 min (teacher forward 0.0 min)
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=1e-3_ep20/features/B-S-s0.npz
+[sweep] train.lr=1e-3 row B: CV k-NN 0.4652
+[train] C-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 0.6589 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 5.06e-04 13.8s
+  ep   2/20 loss 0.5282 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.00e-03 13.7s
+  ep   3/20 loss 0.4953 feat_std 0.0344 (1/sqrt(d)=0.0722) lr 9.92e-04 13.7s
+  ep   4/20 loss 0.4676 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 9.70e-04 13.7s
+  ep   5/20 loss 0.4496 feat_std 0.0324 (1/sqrt(d)=0.0722) lr 9.34e-04 13.7s
+  ep   6/20 loss 0.4341 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 8.84e-04 13.7s
+  ep   7/20 loss 0.4191 feat_std 0.0318 (1/sqrt(d)=0.0722) lr 8.23e-04 13.7s
+  ep   8/20 loss 0.4086 feat_std 0.0317 (1/sqrt(d)=0.0722) lr 7.52e-04 13.8s
+  ep   9/20 loss 0.3972 feat_std 0.0318 (1/sqrt(d)=0.0722) lr 6.74e-04 13.8s
+  ep  10/20 loss 0.3874 feat_std 0.0318 (1/sqrt(d)=0.0722) lr 5.91e-04 13.5s
+  ep  11/20 loss 0.3797 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 5.05e-04 13.5s
+  ep  12/20 loss 0.3734 feat_std 0.0318 (1/sqrt(d)=0.0722) lr 4.19e-04 13.5s
+  ep  13/20 loss 0.3664 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 3.36e-04 13.5s
+  ep  14/20 loss 0.3616 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 2.58e-04 13.5s
+  ep  15/20 loss 0.3560 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 1.87e-04 13.9s
+  ep  16/20 loss 0.3536 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 1.26e-04 13.7s
+  ep  17/20 loss 0.3502 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 7.63e-05 13.8s
+  ep  18/20 loss 0.3481 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 3.99e-05 13.5s
+  ep  19/20 loss 0.3468 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 1.75e-05 13.5s
+  ep  20/20 loss 0.3461 feat_std 0.0319 (1/sqrt(d)=0.0722) lr 1.00e-05 13.5s
+[done] C-S-s0: 4.5 min (teacher forward 3.3 min)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=1e-3_ep20/features/C-S-s0.npz
+[sweep] train.lr=1e-3 row C: CV k-NN 0.6790
+[train] B-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 21.7910 feat_std 0.0356 (1/sqrt(d)=0.0722) lr 1.01e-03 7.8s
+  ep   2/20 loss 21.3740 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 2.00e-03 7.8s
+  ep   3/20 loss 21.1865 feat_std 0.0387 (1/sqrt(d)=0.0722) lr 1.98e-03 7.8s
+  ep   4/20 loss 20.9973 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 1.94e-03 7.8s
+  ep   5/20 loss 20.8545 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 1.87e-03 7.8s
+  ep   6/20 loss 20.7156 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.77e-03 7.8s
+  ep   7/20 loss 20.6233 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 1.65e-03 7.8s
+  ep   8/20 loss 20.5124 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 1.50e-03 7.8s
+  ep   9/20 loss 20.4126 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 1.35e-03 7.8s
+  ep  10/20 loss 20.3117 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 1.18e-03 7.8s
+  ep  11/20 loss 20.2219 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 1.01e-03 7.8s
+  ep  12/20 loss 20.1639 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 8.38e-04 7.8s
+  ep  13/20 loss 20.0787 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 6.71e-04 7.8s
+  ep  14/20 loss 20.0076 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 5.15e-04 7.8s
+  ep  15/20 loss 19.9578 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.74e-04 7.8s
+  ep  16/20 loss 19.8895 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 2.52e-04 7.8s
+  ep  17/20 loss 19.8241 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 1.53e-04 7.8s
+  ep  18/20 loss 19.7830 feat_std 0.0376 (1/sqrt(d)=0.0722) lr 7.97e-05 7.8s
+  ep  19/20 loss 19.7966 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.50e-05 7.8s
+  ep  20/20 loss 19.7612 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 2.00e-05 7.8s
+[done] B-S-s0: 2.6 min (teacher forward 0.0 min)
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=2e-3_ep20/features/B-S-s0.npz
+[sweep] train.lr=2e-3 row B: CV k-NN 0.5092
+[train] C-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 0.6277 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.01e-03 13.5s
+  ep   2/20 loss 0.5150 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 2.00e-03 13.4s
+  ep   3/20 loss 0.4785 feat_std 0.0337 (1/sqrt(d)=0.0722) lr 1.98e-03 13.4s
+  ep   4/20 loss 0.4484 feat_std 0.0330 (1/sqrt(d)=0.0722) lr 1.94e-03 13.5s
+  ep   5/20 loss 0.4279 feat_std 0.0332 (1/sqrt(d)=0.0722) lr 1.87e-03 13.4s
+  ep   6/20 loss 0.4101 feat_std 0.0332 (1/sqrt(d)=0.0722) lr 1.77e-03 13.6s
+  ep   7/20 loss 0.3941 feat_std 0.0335 (1/sqrt(d)=0.0722) lr 1.65e-03 13.8s
+  ep   8/20 loss 0.3819 feat_std 0.0337 (1/sqrt(d)=0.0722) lr 1.50e-03 13.7s
+  ep   9/20 loss 0.3711 feat_std 0.0340 (1/sqrt(d)=0.0722) lr 1.35e-03 13.7s
+  ep  10/20 loss 0.3606 feat_std 0.0341 (1/sqrt(d)=0.0722) lr 1.18e-03 13.7s
+  ep  11/20 loss 0.3516 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 1.01e-03 13.9s
+  ep  12/20 loss 0.3452 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 8.38e-04 13.7s
+  ep  13/20 loss 0.3375 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 6.71e-04 13.9s
+  ep  14/20 loss 0.3319 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 5.15e-04 13.8s
+  ep  15/20 loss 0.3254 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 3.74e-04 13.8s
+  ep  16/20 loss 0.3227 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 2.52e-04 13.8s
+  ep  17/20 loss 0.3184 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 1.53e-04 13.8s
+  ep  18/20 loss 0.3159 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 7.97e-05 13.8s
+  ep  19/20 loss 0.3140 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 3.50e-05 13.6s
+  ep  20/20 loss 0.3137 feat_std 0.0343 (1/sqrt(d)=0.0722) lr 2.00e-05 13.7s
+[done] C-S-s0: 4.6 min (teacher forward 3.3 min)
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=2e-3_ep20/features/C-S-s0.npz
+[sweep] train.lr=2e-3 row C: CV k-NN 0.7326
+row         B       C  mean_B_C
+value                          
+1e-3   0.4652  0.6790    0.5721
+2e-3   0.5092  0.7326    0.6209
+5e-4   0.4328  0.6092    0.5210
+best shared value: 2e-3  (saved results/stl10/sweep/sweep_train.lr.csv)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=5e-4_ep20/runs/B-S-s0)
+[sweep] train.lr=5e-4 row B: CV k-NN 0.4328
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=5e-4_ep20/runs/C-S-s0)
+[sweep] train.lr=5e-4 row C: CV k-NN 0.6092
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=1e-3_ep20/runs/B-S-s0)
+[sweep] train.lr=1e-3 row B: CV k-NN 0.4652
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=1e-3_ep20/runs/C-S-s0)
+[sweep] train.lr=1e-3 row C: CV k-NN 0.6790
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=2e-3_ep20/runs/B-S-s0)
+[sweep] train.lr=2e-3 row B: CV k-NN 0.5092
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=2e-3_ep20/runs/C-S-s0)
+[sweep] train.lr=2e-3 row C: CV k-NN 0.7326
+[train] B-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 21.7277 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 2.03e-03 8.3s
+  ep   2/20 loss 21.4969 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 4.00e-03 8.0s
+  ep   3/20 loss 21.4016 feat_std 0.0394 (1/sqrt(d)=0.0722) lr 3.97e-03 8.1s
+  ep   4/20 loss 21.1111 feat_std 0.0400 (1/sqrt(d)=0.0722) lr 3.88e-03 8.1s
+  ep   5/20 loss 20.9523 feat_std 0.0396 (1/sqrt(d)=0.0722) lr 3.73e-03 8.1s
+  ep   6/20 loss 20.8110 feat_std 0.0395 (1/sqrt(d)=0.0722) lr 3.54e-03 8.1s
+  ep   7/20 loss 20.6983 feat_std 0.0393 (1/sqrt(d)=0.0722) lr 3.29e-03 8.1s
+  ep   8/20 loss 20.5685 feat_std 0.0391 (1/sqrt(d)=0.0722) lr 3.01e-03 8.1s
+  ep   9/20 loss 20.4675 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 2.70e-03 8.1s
+  ep  10/20 loss 20.3433 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 2.36e-03 8.1s
+  ep  11/20 loss 20.2411 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 2.02e-03 8.2s
+  ep  12/20 loss 20.1742 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 1.68e-03 8.0s
+  ep  13/20 loss 20.0860 feat_std 0.0382 (1/sqrt(d)=0.0722) lr 1.34e-03 8.1s
+  ep  14/20 loss 19.9976 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 1.03e-03 8.1s
+  ep  15/20 loss 19.9294 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 7.47e-04 8.0s
+  ep  16/20 loss 19.8614 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 5.03e-04 7.9s
+  ep  17/20 loss 19.7888 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 3.05e-04 8.1s
+  ep  18/20 loss 19.7344 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 1.59e-04 8.0s
+  ep  19/20 loss 19.7462 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 7.01e-05 7.8s
+  ep  20/20 loss 19.7128 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 4.00e-05 8.0s
+[done] B-S-s0: 2.7 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=4e-3_ep20/features/B-S-s0.npz
+[sweep] train.lr=4e-3 row B: CV k-NN 0.5294
+[train] C-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 0.6032 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 2.03e-03 13.8s
+  ep   2/20 loss 0.5057 feat_std 0.0350 (1/sqrt(d)=0.0722) lr 4.00e-03 13.8s
+  ep   3/20 loss 0.4665 feat_std 0.0338 (1/sqrt(d)=0.0722) lr 3.97e-03 13.7s
+  ep   4/20 loss 0.4356 feat_std 0.0342 (1/sqrt(d)=0.0722) lr 3.88e-03 13.7s
+  ep   5/20 loss 0.4133 feat_std 0.0348 (1/sqrt(d)=0.0722) lr 3.73e-03 13.7s
+  ep   6/20 loss 0.3943 feat_std 0.0352 (1/sqrt(d)=0.0722) lr 3.54e-03 13.7s
+  ep   7/20 loss 0.3796 feat_std 0.0356 (1/sqrt(d)=0.0722) lr 3.29e-03 13.7s
+  ep   8/20 loss 0.3668 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 3.01e-03 13.8s
+  ep   9/20 loss 0.3560 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 2.70e-03 13.7s
+  ep  10/20 loss 0.3443 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 2.36e-03 13.7s
+  ep  11/20 loss 0.3351 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 2.02e-03 13.8s
+  ep  12/20 loss 0.3280 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 1.68e-03 13.5s
+  ep  13/20 loss 0.3197 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.34e-03 13.4s
+  ep  14/20 loss 0.3131 feat_std 0.0361 (1/sqrt(d)=0.0722) lr 1.03e-03 13.4s
+  ep  15/20 loss 0.3059 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 7.47e-04 13.4s
+  ep  16/20 loss 0.3029 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 5.03e-04 13.4s
+  ep  17/20 loss 0.2978 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 3.05e-04 13.6s
+  ep  18/20 loss 0.2947 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 1.59e-04 13.7s
+  ep  19/20 loss 0.2925 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 7.01e-05 13.6s
+  ep  20/20 loss 0.2920 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 4.00e-05 13.5s
+[done] C-S-s0: 4.5 min (teacher forward 3.3 min)
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=4e-3_ep20/features/C-S-s0.npz
+[sweep] train.lr=4e-3 row C: CV k-NN 0.7506
+row         B       C  mean_B_C
+value                          
+1e-3   0.4652  0.6790    0.5721
+2e-3   0.5092  0.7326    0.6209
+4e-3   0.5294  0.7506    0.6400
+5e-4   0.4328  0.6092    0.5210
+best shared value: 4e-3  (saved results/stl10/sweep/sweep_train.lr.csv)
+/home/turtle22/mo433/MO433/src/mo433/train.py:197: UserWarning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_scheduler.step()`.  Failure to do this will result in PyTorch skipping the first value of the learning rate schedule. See more details at https://pytorch.org/docs/stable/optim.html#how-to-adjust-learning-rate
+  sched.step()
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=5e-4_ep20/runs/B-S-s0)
+[sweep] train.lr=5e-4 row B: CV k-NN 0.4328
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=5e-4_ep20/runs/C-S-s0)
+[sweep] train.lr=5e-4 row C: CV k-NN 0.6092
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=1e-3_ep20/runs/B-S-s0)
+[sweep] train.lr=1e-3 row B: CV k-NN 0.4652
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=1e-3_ep20/runs/C-S-s0)
+[sweep] train.lr=1e-3 row C: CV k-NN 0.6790
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=2e-3_ep20/runs/B-S-s0)
+[sweep] train.lr=2e-3 row B: CV k-NN 0.5092
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=2e-3_ep20/runs/C-S-s0)
+[sweep] train.lr=2e-3 row C: CV k-NN 0.7326
+[skip] B-S-s0 already trained (results/stl10/sweep/train.lr=4e-3_ep20/runs/B-S-s0)
+[sweep] train.lr=4e-3 row B: CV k-NN 0.5294
+[skip] C-S-s0 already trained (results/stl10/sweep/train.lr=4e-3_ep20/runs/C-S-s0)
+[sweep] train.lr=4e-3 row C: CV k-NN 0.7506
+[train] B-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 21.8276 feat_std 0.0364 (1/sqrt(d)=0.0722) lr 4.05e-03 8.2s
+  ep   2/20 loss 22.0255 feat_std 0.0397 (1/sqrt(d)=0.0722) lr 8.00e-03 7.8s
+  ep   3/20 loss 22.0227 feat_std 0.0425 (1/sqrt(d)=0.0722) lr 7.94e-03 7.9s
+  ep   4/20 loss 21.5761 feat_std 0.0436 (1/sqrt(d)=0.0722) lr 7.76e-03 7.8s
+  ep   5/20 loss 21.4887 feat_std 0.0434 (1/sqrt(d)=0.0722) lr 7.47e-03 7.8s
+  ep   6/20 loss 21.4028 feat_std 0.0428 (1/sqrt(d)=0.0722) lr 7.07e-03 7.8s
+  ep   7/20 loss 21.2071 feat_std 0.0417 (1/sqrt(d)=0.0722) lr 6.59e-03 7.8s
+  ep   8/20 loss 21.0736 feat_std 0.0407 (1/sqrt(d)=0.0722) lr 6.02e-03 8.0s
+  ep   9/20 loss 20.9349 feat_std 0.0392 (1/sqrt(d)=0.0722) lr 5.39e-03 8.0s
+  ep  10/20 loss 20.8205 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 4.73e-03 8.0s
+  ep  11/20 loss 20.7284 feat_std 0.0373 (1/sqrt(d)=0.0722) lr 4.04e-03 8.0s
+  ep  12/20 loss 20.6288 feat_std 0.0368 (1/sqrt(d)=0.0722) lr 3.35e-03 7.9s
+  ep  13/20 loss 20.5379 feat_std 0.0365 (1/sqrt(d)=0.0722) lr 2.69e-03 8.0s
+  ep  14/20 loss 20.4613 feat_std 0.0362 (1/sqrt(d)=0.0722) lr 2.06e-03 8.0s
+  ep  15/20 loss 20.3926 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 1.49e-03 7.9s
+  ep  16/20 loss 20.3156 feat_std 0.0359 (1/sqrt(d)=0.0722) lr 1.01e-03 8.0s
+  ep  17/20 loss 20.2451 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 6.11e-04 8.0s
+  ep  18/20 loss 20.2011 feat_std 0.0357 (1/sqrt(d)=0.0722) lr 3.19e-04 8.0s
+  ep  19/20 loss 20.2094 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 1.40e-04 7.9s
+  ep  20/20 loss 20.1750 feat_std 0.0358 (1/sqrt(d)=0.0722) lr 8.00e-05 8.0s
+[done] B-S-s0: 2.6 min (teacher forward 0.0 min)
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[extract] B-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=8e-3_ep20/features/B-S-s0.npz
+[sweep] train.lr=8e-3 row B: CV k-NN 0.4390
+[train] C-S-s0: 20000 unlabeled imgs, 20 epochs x 78 steps, batch 256, student 1.58M params, device NVIDIA GeForce RTX 5070 Ti Laptop GPU (11.5 GB), torch 2.15.0+cu132
+  ep   1/20 loss 0.5850 feat_std 0.0360 (1/sqrt(d)=0.0722) lr 4.05e-03 13.8s
+  ep   2/20 loss 0.4989 feat_std 0.0351 (1/sqrt(d)=0.0722) lr 8.00e-03 13.7s
+  ep   3/20 loss 0.4594 feat_std 0.0354 (1/sqrt(d)=0.0722) lr 7.94e-03 13.7s
+  ep   4/20 loss 0.4274 feat_std 0.0363 (1/sqrt(d)=0.0722) lr 7.76e-03 13.8s
+  ep   5/20 loss 0.4046 feat_std 0.0374 (1/sqrt(d)=0.0722) lr 7.47e-03 13.8s
+  ep   6/20 loss 0.3859 feat_std 0.0380 (1/sqrt(d)=0.0722) lr 7.07e-03 13.9s
+  ep   7/20 loss 0.3706 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 6.59e-03 13.7s
+  ep   8/20 loss 0.3582 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 6.02e-03 13.7s
+  ep   9/20 loss 0.3460 feat_std 0.0388 (1/sqrt(d)=0.0722) lr 5.39e-03 13.7s
+  ep  10/20 loss 0.3343 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 4.73e-03 13.7s
+  ep  11/20 loss 0.3247 feat_std 0.0386 (1/sqrt(d)=0.0722) lr 4.04e-03 13.7s
+  ep  12/20 loss 0.3170 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 3.35e-03 13.7s
+  ep  13/20 loss 0.3077 feat_std 0.0384 (1/sqrt(d)=0.0722) lr 2.69e-03 13.6s
+  ep  14/20 loss 0.3007 feat_std 0.0383 (1/sqrt(d)=0.0722) lr 2.06e-03 13.7s
+  ep  15/20 loss 0.2923 feat_std 0.0381 (1/sqrt(d)=0.0722) lr 1.49e-03 13.7s
+  ep  16/20 loss 0.2882 feat_std 0.0379 (1/sqrt(d)=0.0722) lr 1.01e-03 13.6s
+  ep  17/20 loss 0.2829 feat_std 0.0378 (1/sqrt(d)=0.0722) lr 6.11e-04 13.7s
+  ep  18/20 loss 0.2791 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 3.19e-04 13.6s
+  ep  19/20 loss 0.2767 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 1.40e-04 13.6s
+  ep  20/20 loss 0.2762 feat_std 0.0377 (1/sqrt(d)=0.0722) lr 8.00e-05 13.6s
+[done] C-S-s0: 4.6 min (teacher forward 3.3 min)
+[extract] C-S-s0: train (5000, 192) test (8000, 192) -> results/stl10/sweep/train.lr=8e-3_ep20/features/C-S-s0.npz
+[sweep] train.lr=8e-3 row C: CV k-NN 0.7762
+row         B       C  mean_B_C
+value                          
+1e-3   0.4652  0.6790    0.5721
+2e-3   0.5092  0.7326    0.6209
+4e-3   0.5294  0.7506    0.6400
+5e-4   0.4328  0.6092    0.5210
+8e-3   0.4390  0.7762    0.6076
+best shared value: 4e-3  (saved results/stl10/sweep/sweep_train.lr.csv)
