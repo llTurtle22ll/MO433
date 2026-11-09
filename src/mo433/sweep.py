@@ -15,13 +15,12 @@ import copy
 from pathlib import Path
 
 import pandas as pd
-import yaml
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import Normalizer, StandardScaler
 
-from .config import add_config_args, load_config
+from .config import add_config_args, load_config, parse_value
 from .extract import extract_encoder, load_features
 from .train import train
 from .utils import run_name
@@ -40,7 +39,7 @@ def main():
     root = Path(base["paths"]["results"]) / "sweep"
     rows = []
     for raw in a.values:
-        value = yaml.safe_load(raw)
+        value = parse_value(raw)
         cfg = copy.deepcopy(base)
         node = cfg
         *head, last = a.param.split(".")

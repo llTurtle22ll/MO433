@@ -285,7 +285,10 @@ class TrainStream:
                 idx = perm[s * self.bs:(s + 1) * self.bs].to(self.device)
                 batch = self.x[idx].float().div_(255)
                 with torch.no_grad():
-                    yield [self.aug(batch) for _ in range(self.n_views)]
+                    views = [self.aug(batch) for _ in range(self.n_views)]
+                # yield OUTSIDE no_grad: a context manager stays active across `yield`,
+                # which would silently disable autograd in the caller's training step
+                yield views
         else:
             for views in self.loader:
                 yield [v.to(self.device, non_blocking=True) for v in views]
