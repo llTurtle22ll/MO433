@@ -1,0 +1,10 @@
+{
+  "tuned_on": "B-S-s0",
+  "fraction": 1.0,
+  "cv_folds": 5,
+  "linear_C": 0.1,
+  "linear_cv_acc": 0.9468518518518518,
+  "rbf_C": 10.0,
+  "rbf_gamma": 0.008,
+  "rbf_cv_acc": 0.9555092592592592
+}

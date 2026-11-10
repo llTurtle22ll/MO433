@@ -90,14 +90,22 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
   Resumo (SVM linear, 100 % rótulos): B-S 0,727, C-S 0,886, B-L 0,761, C-L 0,921, D 0,987.
   Gap C−B conclusivo (≈ +0,14…+0,22) em todos os tamanhos, frações e sondas; na
   ablação, o gap é um pouco maior com 50 % dos dados.
+* **EuroSAT concluído** (`bash run_all.sh configs/eurosat.yaml`, mesmo lr 4e-3, sem nova
+  varredura): 20 treinos, 5,19 GPU-h, todos os B passaram no checador. Professor: k-NN 96,0 %,
+  NMI 0,76. SVM linear a 100 %: B-S 0,949, C-S 0,972, B-L 0,954, C-L 0,973, D 0,972 (C ≈ D).
+  Gap C−B pequeno (≈ +0,01…+0,02, quase sempre conclusivo; k-NN L 1 % favorece B por −0,006)
+  e cerca de 2× maior com 50 % dos dados. Por GPU-hora (sem o pré-treino), B rende mais nos
+  dois tamanhos. No EuroSAT as imagens das sondas fazem parte do conjunto não rotulado
+  (não há split separado).
+* Custo do professor conferido: intervalo 2 662–3 098 GPU-h (README oficial vs Tabela 8),
+  3 098 usado (ver comentário na config).
 * Commits feitos na `projeto-pipeline` (o usuário autorizou commits; **nunca dar push**).
 
 ## Próximos passos
 
 1. Analisar `results/stl10/tables.md` e `figures/` (seção "Analyze" da especificação).
-2. Conferir a estimativa de GPU-horas do DINO e citá-la.
-3. Opcional: segundo dataset (`configs/eurosat.yaml`).
-4. O aluno escreve o relatório (veja as regras acima).
+2. Comparar STL-10 (viés ImageNet) com EuroSAT (fora do ImageNet) na discussão.
+3. O aluno escreve o relatório (veja as regras acima).
 
 ## Ambiente da máquina original
 
