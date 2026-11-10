@@ -108,6 +108,45 @@ Etapa por etapa (o `run_all.sh` só encadeia estes comandos):
 Qualquer entrada da config pode ser sobrescrita com `--set chave=valor`
 (ex.: `--set train.epochs=50 dataset.n_unlabeled=10000`).
 
+## Experimentos extras (Seção 9 da especificação) e material do relatório
+
+Depois do `run_all.sh`, para cada dataset:
+
+```bash
+bash run_extras.sh configs/stl10.yaml        # ~13 GPU-h por dataset nesta máquina
+EXTRAS="sizes epochs" bash run_extras.sh configs/eurosat.yaml   # só alguns
+python -m mo433.latex_tables --config configs/stl10.yaml        # report/tables/stl10_*.tex
+```
+
+Cada extra muda **uma** coisa em relação à comparação principal e reaproveita os treinos
+principais como referência: mesmas sementes, subconjuntos rotulados, pré-processamento e
+C/γ congelados. A mudança fica no nome do treino (`utils.run_tag`). Nada disso altera as
+tabelas principais. Definições em `extras:` de `configs/stl10.yaml`.
+
+| Extra | O que muda | Treinos | Saída |
+|---|---|---|---|
+| `sizes` | alunos XS (w=16, 0,70 M) e M (w=32, 2,80 M), mesma regra de escala | B e C, 3 sementes cada (+ A) | acurácia e gap C−B vs parâmetros com 4 tamanhos |
+| `epochs` | 25 e 50 épocas (warmup 10 %, como na varredura), aluno S | B e C, 3 sementes | acurácia vs épocas e vs GPU-horas |
+| `patch` | C destila também os patch tokens: projetor 1×1 no mapa final do aluno (6×6) contra a grade 14×14 do professor reduzida por média de área a 6×6; perda cos(CLS) + cos médio por posição | C, S (3) e L (2) | `C-*-patch` vs C e B |
+| `mae` | 2º professor, da outra família: MAE ViT-B/16 (`vit_base_patch16_224.mae`, 86 M, média dos patch tokens após o LayerNorm final) | C, S (3) e L (2), + `D-mae` (com sanity check) | `C-*-mae` vs B, vs C (DINO) e vs `D-mae` |
+
+Saídas: `results/<ds>/extras/tables_extras.md`, CSVs e `figures/`;
+`results/<ds>/report/` (`mo433.compare`): CKA linear com o(s) professor(es) e matriz
+de CKA, acurácia por classe e matrizes de confusão (SVM linear a 100 %), latência na CPU
+com 1 e 16 threads.
+
+Custo de pré-treino do MAE (estimativa, ver comentário na config): o artigo e o repositório
+só cronometram o ViT-L (42 h em 64 V100 para 800 épocas; 31 h em 128 núcleos TPU-v3 para
+1 600). O checkpoint liberado é o "usado no artigo", pré-treinado por 1 600 épocas. A
+razão de FLOPs de um passo de pré-treino MAE B/L é 0,467 (medida com `FlopCounterMode`),
+então: 42 × 64 × 2 × 0,467 ≈ **2 511 GPU-horas V100** (pela rota TPU, 1 853 horas de núcleo
+TPU-v3).
+
+O esqueleto do relatório está em `report/main.tex` (carta, 11 pt, capa e seções exigidas,
+figuras e tabelas já incluídas, **sem texto**) e as referências em `report/references.bib`
+(confira cada entrada). Não há LaTeX instalado nesta máquina; dá para compilar no Overleaf
+subindo `report/` e as figuras de `results/`.
+
 ## Como a comparação é mantida justa
 
 | Requisito da especificação | Implementação |
@@ -166,7 +205,8 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 
 ## O que falta fazer (pelo aluno)
 
-1. Conferir os resultados em `results/stl10/` (veja "Hardware e orçamento usados").
+1. Conferir os resultados em `results/stl10/` e `results/eurosat/` (veja "Hardware e
+   orçamento usados") e os extras em `results/<ds>/extras/` e `results/<ds>/report/`.
 2. Citar no relatório o custo de pré-treino do professor (`teacher.pretrain_gpu_hours`).
    Fontes: o checkpoint liberado foi treinado por **800 épocas** em 2 nós × 8 GPUs, com
    2×224² + 10×96² recortes (`args.txt` oficial e Seção 4.2 de Caron et al., 2021). A
@@ -186,7 +226,10 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 ```
 configs/      stl10.yaml (principal), eurosat.yaml (2º dataset), smoke.yaml (teste CPU)
 src/mo433/    data, models, train, extract, probes, sanity, throughput,
-              profile_models, analyze, plots, registry, config, utils
+              profile_models, analyze, plots, registry, config, utils,
+              extras (experimentos extras), compare (CKA, por classe), latex_tables
 run_all.sh    reprodução completa
+run_extras.sh experimentos extras e material do relatório
+report/       esqueleto LaTeX do relatório (sem texto) e references.bib
 AI_USAGE.md   declaração de uso de IA generativa (para citar no relatório)
 ```

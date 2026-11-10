@@ -8,8 +8,9 @@ redação do relatório (exceto para revisar o texto).
 
 ## Ferramenta
 
-* Claude Code (Anthropic), modelo Claude Opus 5.5, em 2026-11-05/06 (código inicial) e
-  2026-11-09 (execução na GPU, correções de bugs e documentação; ver registro abaixo).
+* Claude Code (Anthropic), modelo Claude Opus 5.5, em 2026-11-05/06 (código inicial),
+  2026-11-09/10 (execução na GPU, correções de bugs e documentação) e 2026-11-10/11
+  (experimentos extras e material de apoio ao relatório); ver registro abaixo.
 
 ## O que foi gerado com apoio de IA
 
@@ -26,6 +27,9 @@ O código inicial deste repositório foi gerado pela ferramenta a partir de
 | `src/mo433/analyze.py`, `plots.py` | tabelas e figuras |
 | `src/mo433/config.py`, `utils.py`, `registry.py`, `run_all.sh`, `configs/*.yaml` | infraestrutura |
 | `README.md`, este arquivo | documentação do repositório |
+| `src/mo433/extras.py`, `run_extras.sh`, seção `extras:` das configs | experimentos extras: tamanhos XS/M, 25/50 épocas, destilação de patch tokens, professor MAE (2026-11-10) |
+| `src/mo433/compare.py` | CKA linear, acurácia por classe, matrizes de confusão, tabela de latência na CPU (2026-11-10) |
+| `src/mo433/latex_tables.py`, `report/main.tex`, `report/references.bib` | tabelas LaTeX geradas dos CSVs; esqueleto do relatório **só com estrutura** (capa, seções, figuras e tabelas incluídas, legendas vazias, nenhum texto); dados bibliográficos a conferir (2026-11-10) |
 
 As decisões de design (dataset, professor, VICReg, arquitetura do aluno, ablação de
 quantidade de dados) seguem os padrões recomendados pela especificação e foram propostas
@@ -50,3 +54,6 @@ pela ferramenta. **Revise-as, assuma-as ou altere-as e registre aqui o que mudou
 | 2026-11-10 | `configs/stl10.yaml`, `README.md` | custo do professor conferido: 800 épocas confirmadas também no artigo (Seç. 4.2); comparação com o README oficial (2,6 dias / 300 ép. / 16 GPUs → 2 662 GPU-h); intervalo 2 662–3 098 documentado, valor 3 098 mantido | sim (Claude Code) |
 | 2026-11-10 | experimento EuroSAT (`configs/eurosat.yaml`) | `run_all.sh` completo executado pela ferramenta na GPU local (mesmo lr 4e-3 do STL-10, sem nova varredura) | sim (Claude Code) |
 | 2026-11-09 | `README.md`, `CLAUDE.md` | hardware, throughput medido, espelho do STL-10, estado atual | sim (Claude Code) |
+| 2026-11-10 | `models.py`, `train.py`, `utils.py`, `config.py`, `profile_models.py`, `analyze.py`, `plots.py` | suporte aos extras: tamanhos extras, `forward_map` do aluno, professor com pooling `avg` e patch tokens, objetivo `cls+patch`, nomes com tag (`ep25`, `patch`, `mae`, `D-mae`), `_replace` na herança de configs, perfil na CPU; o pipeline principal passou a ignorar os treinos extras (as tabelas principais foram regeneradas e são idênticas) | sim (Claude Code) |
+| 2026-11-10 | `configs/stl10.yaml` (`extra_teachers.mae.pretrain_gpu_hours: 2511`) | estimativa do custo de pré-treino do MAE ViT-B (1 600 épocas), escalando o tempo do ViT-L pela razão de FLOPs B/L = 0,467; fontes no comentário da config | sim (Claude Code; valor a conferir pelo aluno) |
+| 2026-11-10/11 | `run_extras.sh` (STL-10 e EuroSAT) | executado pela ferramenta na GPU local; os números são gerados pelo código | sim (Claude Code) |

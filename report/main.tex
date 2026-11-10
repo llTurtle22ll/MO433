@@ -1,0 +1,233 @@
+% Esqueleto do relatório do projeto MO433 (formato exigido: carta, 11 pt).
+% Contém SOMENTE estrutura: seções pedidas pelo curso e pela especificação, e as
+% figuras/tabelas geradas pelo código já incluídas. Todo o texto (resumo, análise,
+% legendas, conclusão) deve ser escrito pelo aluno: pelas regras da disciplina, IA
+% generativa não pode redigir o relatório (só revisar o texto).
+%
+% Compilar (a partir desta pasta):  latexmk -pdf main.tex
+% Tabelas: python -m mo433.latex_tables --config configs/stl10.yaml   (e eurosat.yaml)
+\documentclass[letterpaper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[letterpaper,margin=2.5cm]{geometry}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../results/stl10/figures/}{../results/eurosat/figures/}}
+\newcommand{\figstl}[1]{../results/stl10/figures/#1}
+\newcommand{\figeuro}[1]{../results/eurosat/figures/#1}
+\newcommand{\figextra}[2]{../results/#1/extras/figures/#2}
+\newcommand{\figrep}[2]{../results/#1/report/figures/#2}
+
+\begin{document}
+
+% ============================================================ capa
+\begin{titlepage}
+\centering
+{\large MO433 --- Aprendizado Não Supervisionado\par}  % confira o nome oficial da disciplina
+{\large Instituto de Computação --- UNICAMP --- 2º semestre de 2026\par}
+\vspace{2cm}
+{\LARGE\bfseries % título do projeto
+\par}
+\vspace{1.5cm}
+{\large Nome: \par}
+{\large RA: \par}
+{\large Data de entrega: \par}
+\vfill
+\begin{flushleft}
+\textbf{Resumo.}
+% Exigido na capa: resumo das técnicas e dos principais resultados.
+\end{flushleft}
+\end{titlepage}
+
+% ============================================================ corpo
+\section{Introdução}
+% Pergunta do projeto, hipótese e definição de "valer a pena".
+
+\section{Literatura estudada}
+% Obrigatórias: \citet{chen2020simclr}, \citet{grill2020byol}, \citet{caron2021dino},
+% \citet{bardes2022vicreg}, \citet{assran2023ijepa}, \citet{he2022mae}, \citet{hinton2015distilling},
+% \citet{fang2021seed}, \citet{koohpayegani2020compress}, \citet{gao2022disco} e ao menos uma de
+% destilação ViT→convnet (\citet{hao2023ofa}, \citet{liu2022crossarch}).
+
+\section{Metodologia e algoritmos implementados}
+\subsection{Dados e pipelines de transformação}
+\subsection{Professor (linha D)}
+\subsection{Projeto do aluno}
+\subsection{Linha B: treino direto (VICReg)}
+\subsection{Linha C: destilação}
+\subsection{Linha A e protocolo de avaliação}
+% Sondas, frações, sorteios, pré-processamento, escolha de C/γ, critério de "conclusivo".
+\subsection{Orçamento e custo medido}
+
+\begin{table}[H]
+\centering
+\caption{}  % parâmetros, FLOPs e latência dos encoders
+\label{tab:profile}
+\input{tables/stl10_profile}
+\end{table}
+
+\section{Dificuldades e soluções propostas}
+
+\section{Resultados}
+\subsection{STL-10}
+
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:stl10-main}
+\resizebox{\linewidth}{!}{\input{tables/stl10_main}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figstl{label_efficiency_linear_svm.png}}
+\caption{}
+\label{fig:stl10-labeleff}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figstl{projection_tsne_S.png}}
+\caption{}
+\label{fig:stl10-tsne}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{}  % gap C − B com dispersão
+\label{tab:stl10-gap}
+\input{tables/stl10_gap}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{\figstl{gap_vs_params.png}}
+\caption{}
+\label{fig:stl10-gap}
+\end{figure}
+
+\subsubsection{Ablação: quantidade de dados não rotulados}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figstl{ablation_grid.png}}
+\caption{}
+\label{fig:stl10-ablation}
+\end{figure}
+
+\subsubsection{Custo: o desvio pelo professor compensa?}
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:stl10-worth}
+\resizebox{\linewidth}{!}{\input{tables/stl10_worth}}
+\end{table}
+
+\subsubsection{Diagnósticos não supervisionados}
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:stl10-diag}
+\input{tables/stl10_diagnostics}
+\end{table}
+
+\subsection{EuroSAT (fora do domínio do ImageNet)}
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:eurosat-main}
+\resizebox{\linewidth}{!}{\input{tables/eurosat_main}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figeuro{label_efficiency_linear_svm.png}}
+\caption{}
+\label{fig:eurosat-labeleff}
+\end{figure}
+
+\subsection{Experimentos extras}
+\subsubsection{Tamanho do aluno}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figextra{stl10}{sizes_accuracy_vs_params.png}}
+\caption{}
+\label{fig:extra-sizes}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:extra-sizes}
+\resizebox{\linewidth}{!}{\input{tables/stl10_extra_sizes}}
+\end{table}
+
+\subsubsection{Duração do treino}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figextra{stl10}{epochs_S.png}}
+\caption{}
+\label{fig:extra-epochs}
+\end{figure}
+
+\subsubsection{Destilação de patch tokens}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figextra{stl10}{patch_comparison.png}}
+\caption{}
+\label{fig:extra-patch}
+\end{figure}
+
+\subsubsection{Segundo professor (MAE)}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figextra{stl10}{mae_comparison.png}}
+\caption{}
+\label{fig:extra-mae}
+\end{figure}
+
+\subsubsection{Similaridade com o professor (CKA) e acurácia por classe}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\linewidth]{\figrep{stl10}{cka_matrix.png}}
+\caption{}
+\label{fig:cka}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figrep{stl10}{per_class_accuracy.png}}
+\caption{}
+\label{fig:perclass}
+\end{figure}
+
+\section{Análise}
+% As 6 perguntas da seção "Analyze" da especificação.
+\subsection{A destilação vence o treino direto?}
+\subsection{Quanto do professor sobrevive à compressão?}
+\subsection{O desvio pelo professor compensa?}
+\subsection{Os diagnósticos não supervisionados concordam com as sondas?}
+\subsection{O gap C$-$B muda com o tamanho do aluno?}
+\subsection{Efeito de poucas épocas e poucos dados}
+
+\section{Uso de IA generativa}
+% Obrigatório (regras do curso): quais trechos/etapas do código tiveram apoio de IA.
+% Ver AI_USAGE.md na raiz do repositório.
+
+\clearpage
+\section{Conclusão e sugestões de melhoria}
+% A última página traz a conclusão e as sugestões de melhoria.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\end{document}

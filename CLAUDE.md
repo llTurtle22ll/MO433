@@ -10,8 +10,8 @@ projeto.
   no venv do projeto (`uv`), sem necessidade de pedir.
 * Comunicação em português. Código e comentários em inglês; README e documentos do
   curso em português.
-* Commits só quando pedido. Trabalho em branch (`projeto-pipeline`), não direto na `main`.
-  Autor git: llTurtle22ll.
+* Commits livres na branch de trabalho (`projeto-pipeline`), autorizados em 2026-11-09;
+  **push só quando o usuário pedir**. Nada direto na `main`. Autor git: llTurtle22ll.
 
 ## O projeto
 
@@ -100,6 +100,13 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
 * Custo do professor conferido: intervalo 2 662–3 098 GPU-h (README oficial vs Tabela 8),
   3 098 usado (ver comentário na config).
 * Commits na `projeto-pipeline`, que foi enviada e mergeada na `main` em 2026-11-10 (a pedido do usuário). Push só quando ele pedir.
+
+* **Extras (2026-11-10, em execução):** `run_extras.sh` para STL-10 e depois EuroSAT
+  (tamanhos XS/M, 25/50 épocas, patch tokens, professor MAE ViT-B/16; ~13 GPU-h por
+  dataset). Saídas em `results/<ds>/extras/` e `results/<ds>/report/` (CKA, por classe,
+  latência na CPU). Logs: `results/<ds>/run_extras.log`. Esqueleto LaTeX sem texto em
+  `report/` e `python -m mo433.latex_tables` para as tabelas. Custo do MAE estimado em
+  2 511 GPU-h (ver config).
 
 ## Próximos passos
 

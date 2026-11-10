@@ -7,3 +7,4 @@ features/
 results/smoke/
 *.pt
 results/*/sweep/*/
+results/extras_driver.status

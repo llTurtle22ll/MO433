@@ -176,8 +176,10 @@ def main():
                              "C_gain_per_gpu_h_excl_pretrain": gain_c / hrs("C"),
                              "C_gain_per_gpu_h_incl_pretrain":
                                  gain_c / (hrs("C") + pre) if pre else np.nan})
+        worth = pd.DataFrame(rows)
+        worth.to_csv(res / "worth_it.csv", index=False)
         md += ["## Is the detour worth it? accuracy gained over A per GPU-hour (linear SVM)\n",
-               to_md(pd.DataFrame(rows)),
+               to_md(worth),
                "\nTeacher pretraining GPU-hours: " + (f"{pre}" if pre else
                "**not set** (fill `teacher.pretrain_gpu_hours` in the config from the DINO paper)") + "\n"]
 
