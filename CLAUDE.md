@@ -99,7 +99,7 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
   (não há split separado).
 * Custo do professor conferido: intervalo 2 662–3 098 GPU-h (README oficial vs Tabela 8),
   3 098 usado (ver comentário na config).
-* Commits feitos na `projeto-pipeline` (o usuário autorizou commits; **nunca dar push**).
+* Commits na `projeto-pipeline`, que foi enviada e mergeada na `main` em 2026-11-10 (a pedido do usuário). Push só quando ele pedir.
 
 ## Próximos passos
 
