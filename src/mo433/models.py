@@ -86,15 +86,27 @@ class StudentNet(nn.Module):
                 if isinstance(m, BasicBlock):
                     nn.init.zeros_(m.conv2[1].weight)
 
+    def forward_map(self, x):
+        """Last-stage feature map (B, 8w, H/16, W/16), before pooling."""
+        return self.stages(self.stem(x))
+
     def forward(self, x):
-        return torch.flatten(self.pool(self.stages(self.stem(x))), 1)
+        return torch.flatten(self.pool(self.forward_map(x)), 1)
+
+
+def student_spec(cfg: dict, size: str) -> dict:
+    """Width of a size key: the main sizes (`students`) or the extra sizes of the
+    student-size experiment (`extra_students`), which follow the same scaling rule."""
+    if size in cfg["students"]:
+        return cfg["students"][size]
+    return (cfg.get("extra_students") or {})[size]
 
 
 def build_student(cfg: dict, size: str, seed: int | None = None) -> StudentNet:
     if seed is not None:
         torch.manual_seed(seed)  # the random init is part of what a seed controls
     a = cfg["student_arch"]
-    return StudentNet(width=int(cfg["students"][size]["width"]), depths=tuple(a["depths"]),
+    return StudentNet(width=int(student_spec(cfg, size)["width"]), depths=tuple(a["depths"]),
                       stem=a["stem"], zero_init_residual=bool(a.get("zero_init_residual", True)))
 
 
@@ -105,13 +117,19 @@ def build_student(cfg: dict, size: str, seed: int | None = None) -> StudentNet:
 class Teacher(nn.Module):
     """Frozen pretrained ViT. Takes images normalised with ImageNet statistics at any
     resolution, resizes them to the teacher's resolution and re-normalises if the
-    checkpoint uses other statistics. Output: pooled feature (CLS token for DINO)."""
+    checkpoint uses other statistics. Output: pooled feature -- the CLS token
+    (pool="token", DINO) or the mean of the patch tokens after the final LayerNorm
+    (pool="avg", used for MAE, whose class token receives no training signal)."""
 
-    def __init__(self, name: str, resolution: int = 224, pretrained: bool = True):
+    def __init__(self, name: str, resolution: int = 224, pretrained: bool = True,
+                 pool: str = "token"):
         super().__init__()
         import timm
         self.name = name
-        self.model = timm.create_model(name, pretrained=pretrained, num_classes=0)
+        kw = {} if pool == "token" else {"global_pool": pool, "fc_norm": False}
+        # fc_norm=False keeps the checkpoint's final LayerNorm (timm would otherwise
+        # replace it by a freshly initialised fc_norm when global_pool="avg")
+        self.model = timm.create_model(name, pretrained=pretrained, num_classes=0, **kw)
         dc = timm.data.resolve_model_data_config(self.model)
         self.mean, self.std = tuple(dc["mean"]), tuple(dc["std"])
         self.resolution = resolution
@@ -138,10 +156,27 @@ class Teacher(nn.Module):
         x = x * self.a + self.b
         return self.model(x)
 
+    def forward_tokens(self, x):
+        """(pooled feature, patch-token grid (B, D, h, w)) from ONE forward pass."""
+        if x.shape[-1] != self.resolution or x.shape[-2] != self.resolution:
+            x = F.interpolate(x, size=(self.resolution, self.resolution), mode="bicubic",
+                              align_corners=False)
+        tokens = self.model.forward_features(x * self.a + self.b)  # (B, prefix + h*w, D)
+        pooled = self.model.forward_head(tokens)
+        patches = tokens[:, self.model.num_prefix_tokens:]
+        h, w = self.model.patch_embed.grid_size
+        return pooled, patches.transpose(1, 2).reshape(len(x), -1, h, w)
 
-def build_teacher(cfg: dict, pretrained: bool = True) -> Teacher:
-    t = cfg["teacher"]
-    return Teacher(t["name"], int(t["resolution"]), pretrained=pretrained)
+
+def teacher_spec(cfg: dict, key: str = "") -> dict:
+    """The main teacher (`teacher`, key "") or one of `extra_teachers` (e.g. "mae")."""
+    return cfg["teacher"] if not key else cfg["extra_teachers"][key]
+
+
+def build_teacher(cfg: dict, pretrained: bool = True, key: str = "") -> Teacher:
+    t = teacher_spec(cfg, key)
+    return Teacher(t["name"], int(t["resolution"]), pretrained=pretrained,
+                   pool=t.get("pool", "token"))
 
 
 def count_params(model: nn.Module) -> int:
@@ -158,7 +193,7 @@ def load_encoder(cfg: dict, name: str, device: torch.device):
     from .utils import parse_name
     info = parse_name(name)
     if info["row"] == "D":
-        t = build_teacher(cfg).to(device)
+        t = build_teacher(cfg, key=info["tag"]).to(device)
         # Teacher.forward expects ImageNet-normalised input and maps it to the
         # checkpoint's own statistics itself.
         return t, t.resolution, (IMAGENET_MEAN, IMAGENET_STD)

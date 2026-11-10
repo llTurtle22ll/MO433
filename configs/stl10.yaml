@@ -43,6 +43,7 @@ seeds:                      # Section 3.9: 3 seeds small, 2 seeds large
 
 train:                      # identical for rows B and C ("same budget")
   epochs: 100
+  main_epochs: 100          # epochs of the main comparison; runs with other epochs get tag epN
   batch_size: 256
   lr: 4.0e-3                # chosen by `mo433.sweep` (same grid for B and C, 20 ep): results/stl10/sweep/
   weight_decay: 0.05
@@ -80,6 +81,9 @@ vicreg:                     # row B
 distill:                    # row C
   proj_hidden: 2048
   loss: cosine              # cosine (default) | mse | smoothl1
+  target: cls               # cls (main) | cls+patch (extra: also the patch tokens, tag "patch")
+  patch_weight: 1.0         # weight of the patch-token term when target = cls+patch
+  teacher: ""               # "" = `teacher` above (main); "mae" = extra_teachers.mae (tag "mae")
 
 eval:
   batch_size: 256
@@ -106,3 +110,55 @@ paths:
   runs: runs/stl10
   features: features/stl10
   results: results/stl10
+
+# --------------------------------------------------------------------------- #
+# Extra experiments (spec Section 9, stretch goals): `bash run_extras.sh <config>`.
+# They reuse the main runs as reference and never enter the main tables; their
+# tables/figures go to <results>/extras/. Each extra changes ONE thing, and the
+# change is encoded in the run name (utils.run_tag), e.g. C-S-s0-patch.
+# --------------------------------------------------------------------------- #
+extra_students:             # same scaling rule as S/L (width only): XS < S < M < L
+  XS: {width: 16}
+  M: {width: 32}
+
+extra_teachers:
+  mae:                      # second teacher, from the other SSL family (reconstruction)
+    name: vit_base_patch16_224.mae   # timm tag of the official MAE ViT-B/16 checkpoint (He et al., 2022)
+    resolution: 224
+    pool: avg               # mean of the patch tokens after the final LayerNorm (the MAE
+                            # class token gets no training signal); D-mae uses the same
+    # Pretraining cost (estimate). The released checkpoint is the one "used in the
+    # paper", whose Table-3 models are "pre-trained for 1600 epochs". The paper and the
+    # official repo only time ViT-L: 42 h on 64 V100 for 800 epochs (repo PRETRAIN.md)
+    # and 31 h on 128 TPU-v3 cores for 1600 epochs (paper Sec. 4). Scaled to ViT-B by
+    # the FLOP ratio of one MAE pretraining step, B/L = 0.467 (encoder on 25 % of the
+    # tokens + the shared 8x512 decoder, counted with torch FlopCounterMode):
+    # 42 h x 64 x 2 x 0.467 = 2511 V100 GPU-hours (TPU route: 1853 TPU-v3 core-hours).
+    pretrain_gpu_hours: 2511
+    pretrain_data: "ImageNet-1k train (1.28M images, labels unused)"
+
+extras:
+  # name: {rows: rows trained, runs: {size: seeds}, variants: {label: [overrides]},
+  #        also: extra untrained encoders (rows A / D) this experiment needs}
+  sizes:                    # more student sizes -> accuracy and C-B gap vs parameters
+    rows: [B, C]
+    runs: {XS: [0, 1, 2], M: [0, 1, 2]}
+    variants: {"": []}
+    also: [A-XS-s0, A-XS-s1, A-XS-s2, A-M-s0, A-M-s1, A-M-s2]
+  epochs:                   # training length (100 epochs = main runs); warmup = 10 % as in the sweep
+    rows: [B, C]
+    runs: {S: [0, 1, 2]}
+    variants:
+      ep25: [train.epochs=25, train.warmup_epochs=2]
+      ep50: [train.epochs=50, train.warmup_epochs=5]
+    also: []
+  patch:                    # distil the patch tokens too (row C only; B is unchanged)
+    rows: [C]
+    runs: {S: [0, 1, 2], L: [0, 1]}
+    variants: {patch: [distill.target=cls+patch]}
+    also: []
+  mae:                      # second teacher (row C and D only; B does not use a teacher)
+    rows: [C]
+    runs: {S: [0, 1, 2], L: [0, 1]}
+    variants: {mae: [distill.teacher=mae]}
+    also: [D-mae]

@@ -9,11 +9,15 @@ dataset:
 students:
   S: {width: 8}
   L: {width: 16}
+extra_students:
+  XS: {width: 4}
+  M: {width: 12}
 seeds:
   S: [0, 1]
   L: [0]
 train:
   epochs: 2
+  main_epochs: 2
   batch_size: 64
   warmup_epochs: 1
   num_workers: 0
@@ -33,3 +37,13 @@ paths:
   runs: runs/smoke
   features: features/smoke
   results: results/smoke
+extras:                     # same experiments, tiny: one seed each
+  _replace: true
+  sizes: {rows: [B, C], runs: {XS: [0], M: [0]}, variants: {"": []}, also: [A-XS-s0, A-M-s0]}
+  epochs:
+    rows: [B, C]
+    runs: {S: [0]}
+    variants: {ep1: [train.epochs=1, train.warmup_epochs=1]}
+    also: []
+  patch: {rows: [C], runs: {S: [0], L: [0]}, variants: {patch: [distill.target=cls+patch]}, also: []}
+  mae: {rows: [C], runs: {S: [0]}, variants: {mae: [distill.teacher=mae]}, also: [D-mae]}

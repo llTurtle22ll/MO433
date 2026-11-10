@@ -175,7 +175,9 @@ def ablation_grid(cfg, summ, out: Path, probe: str = "linear_svm"):
 
 
 def training_curves(cfg, out: Path):
-    runs = sorted(Path(cfg["paths"]["runs"]).glob("*/log.csv"))
+    from .registry import all_encoders
+    main = set(all_encoders(cfg, include_ablation=False))  # extras share runs/
+    runs = [p for p in sorted(Path(cfg["paths"]["runs"]).glob("*/log.csv")) if p.parent.name in main]
     if not runs:
         return
     st = _size_styles(cfg)
@@ -183,8 +185,6 @@ def training_curves(cfg, out: Path):
     for p in runs:
         name = p.parent.name
         row, size = name.split("-")[:2]
-        if len(name.split("-")) > 3:
-            continue  # ablation runs omitted for readability
         log = pd.read_csv(p)
         ls, _ = st.get(size, ("-", "o"))
         ax = axes[0] if row == "B" else axes[1]

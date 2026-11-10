@@ -37,23 +37,43 @@ def device_description(device: torch.device) -> str:
 
 
 def run_name(row: str, size: str, seed: int, tag: str = "") -> str:
-    """Encoder identifier used everywhere: e.g. B-S-s0, C-L-s1-data50, D."""
+    """Encoder identifier used everywhere: e.g. B-S-s0, C-L-s1-data50, D, D-mae."""
     if row == "D":
-        return "D"
+        return f"D-{tag}" if tag else "D"
     name = f"{row}-{size}-s{seed}"
     return f"{name}-{tag}" if tag else name
 
 
-def ablation_tag(cfg: dict) -> str:
+def run_tag(cfg: dict) -> str:
+    """Tag of a training setting that differs from the main comparison (empty for the
+    main runs). Parts, in this order and joined by "-":
+      data50  train.data_frac = 0.5     (required ablation: amount of unlabeled data)
+      ep25    train.epochs = 25         (extra: training length; main = train.main_epochs)
+      patch   distill.target = cls+patch (extra: also distil the teacher's patch tokens)
+      mae     distill.teacher = mae      (extra: second teacher, see `extra_teachers`)"""
+    parts = []
     frac = float(cfg["train"].get("data_frac", 1.0))
-    return "" if frac == 1.0 else f"data{int(round(frac * 100))}"
+    if frac != 1.0:
+        parts.append(f"data{int(round(frac * 100))}")
+    ep, main_ep = int(cfg["train"]["epochs"]), int(cfg["train"].get("main_epochs", cfg["train"]["epochs"]))
+    if ep != main_ep:
+        parts.append(f"ep{ep}")
+    d = cfg.get("distill", {})
+    if d.get("target", "cls") != "cls":
+        parts.append({"cls+patch": "patch"}[d["target"]])
+    if d.get("teacher"):
+        parts.append(str(d["teacher"]))
+    return "-".join(parts)
+
+
+ablation_tag = run_tag  # backwards-compatible name
 
 
 def parse_name(name: str) -> dict:
     """Inverse of run_name."""
-    if name == "D":
-        return {"row": "D", "size": "T", "seed": 0, "tag": ""}
     parts = name.split("-")
+    if parts[0] == "D":
+        return {"row": "D", "size": "T", "seed": 0, "tag": "-".join(parts[1:])}
     return {"row": parts[0], "size": parts[1], "seed": int(parts[2][1:]),
             "tag": "-".join(parts[3:])}
 

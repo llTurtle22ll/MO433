@@ -9,6 +9,16 @@ number of epochs and number of optimizer steps.  Only the objective differs:
   C: one view  -> student -> projector       -> 1 - cos(projector(student(v)), teacher(v))
      (the teacher sees exactly the same augmented view, resized to 224 px)
 
+Extra experiments (each changes ONE thing and is tagged, see utils.run_tag):
+  distill.target=cls+patch  also distil the teacher's patch tokens: a 1x1-conv
+                            projector maps the student's last feature map (6x6 at
+                            96 px) to the teacher dimension and the teacher's 14x14
+                            token grid is area-averaged to 6x6 (same view, so the
+                            grids are spatially aligned); loss = cos(CLS) +
+                            distill.patch_weight * mean over positions of cos(patch)
+  distill.teacher=mae       distil a different teacher (`extra_teachers.mae`)
+  train.epochs=25           shorter training (warmup scaled to 10 %), B and C alike
+
 Usage:
   python -m mo433.train --config configs/stl10.yaml --row B --size S --seed 0
   python -m mo433.train --config configs/stl10.yaml --row C --size L --seed 1 --set train.data_frac=0.5
@@ -28,7 +38,7 @@ import torch.nn.functional as F
 from .config import add_config_args, load_config
 from .data import TrainStream, load_unlabeled
 from .models import build_student, build_teacher, count_params
-from .utils import (ablation_tag, device_description, get_device, run_name, save_json,
+from .utils import (run_tag, device_description, get_device, run_name, save_json,
                     seed_everything)
 
 
@@ -64,11 +74,32 @@ class DistillObjective(nn.Module):
         super().__init__()
         d = cfg["distill"]
         self.teacher = teacher
-        self.head = nn.Sequential(  # spec Section 3.5
-            nn.Linear(feat_dim, d["proj_hidden"]), nn.BatchNorm1d(d["proj_hidden"]),
-            nn.GELU(), nn.Linear(d["proj_hidden"], teacher.num_features))
+        h, t_dim = int(d["proj_hidden"]), teacher.num_features
+        self.target = d.get("target", "cls")
+        cls_head = nn.Sequential(  # spec Section 3.5
+            nn.Linear(feat_dim, h), nn.BatchNorm1d(h), nn.GELU(), nn.Linear(h, t_dim))
+        if self.target == "cls":
+            self.head = cls_head
+        elif self.target == "cls+patch":
+            # the same projector applied at every position (1x1 convs)
+            patch_head = nn.Sequential(
+                nn.Conv2d(feat_dim, h, 1, bias=False), nn.BatchNorm2d(h), nn.GELU(),
+                nn.Conv2d(h, t_dim, 1))
+            self.head = nn.ModuleDict({"cls": cls_head, "patch": patch_head})
+            self.patch_weight = float(d.get("patch_weight", 1.0))
+        else:
+            raise ValueError(f"unknown distill.target {self.target!r}")
         self.kind = d["loss"]
         self.teacher_amp = bool(cfg["teacher"].get("amp", True))
+
+    def _loss(self, s, t, dim=-1):
+        if self.kind == "cosine":
+            return 1 - F.cosine_similarity(s, t, dim=dim).mean()
+        if self.kind == "mse":
+            return F.mse_loss(s, t)
+        if self.kind == "smoothl1":
+            return F.smooth_l1_loss(s, t)
+        raise ValueError(self.kind)
 
     def forward(self, student, views, timing):
         # (only self.head is given to the optimizer; the teacher has requires_grad=False)
@@ -82,23 +113,25 @@ class DistillObjective(nn.Module):
                 t0 = time.perf_counter()
             with torch.autocast(dev.type, dtype=torch.float16,
                                 enabled=self.teacher_amp and dev.type == "cuda"):
-                t_feat = self.teacher(x.contiguous()).float()
+                if self.target == "cls":
+                    t_feat = self.teacher(x.contiguous()).float()
+                else:
+                    t_feat, t_grid = self.teacher.forward_tokens(x.contiguous())
+                    t_feat, t_grid = t_feat.float(), t_grid.float()
             if dev.type == "cuda":
                 end.record()
                 timing["teacher_events"].append((start, end))
             else:
                 timing["teacher_seconds"] += time.perf_counter() - t0
-        f = student(x)
-        s_feat = self.head(f).float()
-        if self.kind == "cosine":
-            loss = 1 - F.cosine_similarity(s_feat, t_feat, dim=-1).mean()
-        elif self.kind == "mse":
-            loss = F.mse_loss(s_feat, t_feat)
-        elif self.kind == "smoothl1":
-            loss = F.smooth_l1_loss(s_feat, t_feat)
-        else:
-            raise ValueError(self.kind)
-        return loss, f
+        if self.target == "cls":
+            f = student(x)
+            return self._loss(self.head(f).float(), t_feat), f
+        fmap = student.forward_map(x)
+        f = torch.flatten(student.pool(fmap), 1)  # = student(x)
+        loss_cls = self._loss(self.head["cls"](f).float(), t_feat)
+        t_grid = F.adaptive_avg_pool2d(t_grid, fmap.shape[-2:])  # area average, e.g. 14x14 -> 6x6
+        loss_patch = self._loss(self.head["patch"](fmap).float(), t_grid, dim=1)
+        return loss_cls + self.patch_weight * loss_patch, f
 
 
 # --------------------------------------------------------------------------- #
@@ -131,7 +164,7 @@ def warmup_cosine(total_steps: int, warmup_steps: int, min_ratio: float):
 
 def train(cfg: dict, row: str, size: str, seed: int, force: bool = False) -> Path:
     assert row in ("B", "C"), "only rows B and C are trained (A is random, D is pretrained)"
-    tag = ablation_tag(cfg)
+    tag = run_tag(cfg)
     name = run_name(row, size, seed, tag)
     run_dir = Path(cfg["paths"]["runs"]) / name
     if (run_dir / "summary.json").exists() and not force:
@@ -151,7 +184,7 @@ def train(cfg: dict, row: str, size: str, seed: int, force: bool = False) -> Pat
     if row == "B":
         obj = VICRegObjective(cfg, feat_dim)
     else:
-        teacher = build_teacher(cfg).to(device)
+        teacher = build_teacher(cfg, key=cfg["distill"].get("teacher") or "").to(device)
         obj = DistillObjective(cfg, feat_dim, teacher)
     obj.head.to(device)
 
@@ -226,10 +259,13 @@ def train(cfg: dict, row: str, size: str, seed: int, force: bool = False) -> Pat
         w.writeheader(); w.writerows(state["log"])
     save_json({
         "name": name, "row": row, "size": size, "seed": seed, "tag": tag,
-        "objective": "vicreg" if row == "B" else f"distill-{cfg['distill']['loss']}",
+        "objective": "vicreg" if row == "B" else (
+            f"distill-{cfg['distill']['loss']}" + ("-patch" if obj.target != "cls" else "")),
         "student_params": count_params(student), "feat_dim": feat_dim,
         "head_params": count_params(obj.head),
-        "teacher": cfg["teacher"]["name"] if teacher is not None else None,
+        "teacher": teacher.name if teacher is not None else None,
+        "distill_target": cfg["distill"].get("target", "cls") if teacher is not None else None,
+        "warmup_epochs": tr["warmup_epochs"],
         "n_unlabeled": len(x_unl), "epochs": epochs, "steps": total_steps,
         "batch_size": tr["batch_size"], "aug_backend": tr["aug_backend"],
         "student_forwards_per_step": obj.n_views * int(tr["batch_size"]),

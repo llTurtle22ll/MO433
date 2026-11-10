@@ -20,10 +20,10 @@ from .config import add_config_args, load_config
 
 
 def group_of(row) -> str:
-    if row["row"] == "D":
-        return "D"
     tag = row.get("tag")
     tag = "" if (tag is None or (isinstance(tag, float) and np.isnan(tag))) else str(tag)
+    if row["row"] == "D":
+        return "D" + (f"-{tag}" if tag else "")  # D-mae: the extra teacher
     return f"{row['row']}-{row['size']}" + (f"-{tag}" if tag else "")
 
 
@@ -70,9 +70,15 @@ def gaps(summary: pd.DataFrame, a: str, b: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def run_costs(cfg) -> pd.DataFrame:
+def run_costs(cfg, names=None) -> pd.DataFrame:
+    """Training costs of the given runs (default: the main study, i.e. without the
+    extra experiments, which share the runs/ directory)."""
+    from .registry import all_encoders
+    keep = set(all_encoders(cfg) if names is None else names)
     rows = []
     for p in sorted(Path(cfg["paths"]["runs"]).glob("*/summary.json")):
+        if p.parent.name not in keep:
+            continue
         s = json.loads(p.read_text())
         rows.append({k: s.get(k) for k in ("name", "row", "size", "seed", "tag", "objective",
                                            "student_params", "n_unlabeled", "epochs", "steps",
@@ -102,7 +108,7 @@ def main():
     prof_path = res / "model_profile.csv"
     if prof_path.exists():
         prof = pd.read_csv(prof_path)
-        md += ["## Encoders (parameters, FLOPs, latency)\n", to_md(prof.drop(columns=["device"])),
+        md += ["## Encoders (parameters, FLOPs, latency)\n", to_md(prof.drop(columns=["device", "threads"], errors="ignore")),
                f"\nDevice: {prof.device.iloc[0]}; precision fp32.\n"]
 
     main_tab = summ[summ.tag == ""].copy()

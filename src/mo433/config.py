@@ -29,9 +29,12 @@ def yaml_load(text_or_stream) -> Any:
 
 
 def _deep_merge(base: dict, over: dict) -> dict:
+    """Recursive merge; a dict with `_replace: true` replaces the base entry instead."""
     out = copy.deepcopy(base)
     for k, v in over.items():
-        if isinstance(v, dict) and isinstance(out.get(k), dict):
+        if isinstance(v, dict) and v.get("_replace"):
+            out[k] = {kk: copy.deepcopy(vv) for kk, vv in v.items() if kk != "_replace"}
+        elif isinstance(v, dict) and isinstance(out.get(k), dict):
             out[k] = _deep_merge(out[k], v)
         else:
             out[k] = copy.deepcopy(v)
@@ -50,7 +53,14 @@ def load_config(path: str | Path, overrides: list[str] | None = None) -> dict:
     if "base" in cfg:
         base = load_config(path.parent / cfg.pop("base"))
         cfg = _deep_merge(base, cfg)
-    for item in overrides or []:
+    apply_overrides(cfg, overrides or [])
+    cfg["_config_path"] = str(path)
+    return cfg
+
+
+def apply_overrides(cfg: dict, overrides: list[str]) -> dict:
+    """In place: each item is `key.sub=value` (value parsed as YAML)."""
+    for item in overrides:
         key, _, value = item.partition("=")
         if not _:
             raise ValueError(f"override must look like key.sub=value, got {item!r}")
@@ -59,7 +69,6 @@ def load_config(path: str | Path, overrides: list[str] | None = None) -> dict:
         for p in parts[:-1]:
             node = node.setdefault(p, {})
         node[parts[-1]] = parse_value(value)
-    cfg["_config_path"] = str(path)
     return cfg
 
 
