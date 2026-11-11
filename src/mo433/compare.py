@@ -28,6 +28,7 @@ from sklearn.metrics import confusion_matrix
 from .analyze import group_of, to_md
 from .config import add_config_args, load_config
 from .extract import features_path, load_features
+from .latex_tables import _group_order
 from .plots import CLASS_NAMES, ROW_COLOR, ROW_LABEL
 from .probes import hparams_path, linear_svc, preprocess
 from .registry import all_encoders
@@ -74,7 +75,7 @@ def cka_tables(cfg, out: Path, md: list):
     df.to_csv(out / "cka_to_teacher.csv", index=False)
     agg = df.groupby("group")[[f"cka_to_{t}" for t in teachers]].agg(["mean", "std"])
     agg.columns = [" ".join(c) for c in agg.columns]
-    order = sorted(agg.index, key=lambda g: ("ABCD".index(g[0]), g))
+    order = sorted(agg.index, key=_group_order)
     agg = agg.reindex(order).reset_index()
     agg.to_csv(out / "cka_to_teacher_by_group.csv", index=False)
     md += ["## Linear CKA to the teacher (test split; mean ± std over seeds)\n", to_md(agg), ""]
@@ -125,7 +126,7 @@ def per_class(cfg, out: Path, md: list):
     agg.to_csv(out / "per_class_accuracy_by_group.csv", index=False)
     wide = agg.assign(v=[f"{m:.3f} ± {s:.3f}" if s == s else f"{m:.3f}" for m, s in zip(agg["mean"], agg["std"])]) \
               .pivot(index="class_name", columns="group", values="v")
-    cols = [c for c in sorted(wide.columns, key=lambda g: ("ABCD".index(g[0]), g)) if not c.startswith("A")]
+    cols = [c for c in sorted(wide.columns, key=_group_order) if not c.startswith("A")]
     wide = wide[cols].reindex(agg.drop_duplicates("class").sort_values("class").class_name).reset_index()
     md += ["## Per-class accuracy (recall), linear SVM at 100 % labels (mean ± std over seeds)\n",
            to_md(wide), ""]
@@ -145,11 +146,11 @@ def per_class(cfg, out: Path, md: list):
             ax.bar(x, a["mean"], w * 0.92, yerr=a["std"].fillna(0), color=ROW_COLOR[g[0]], capsize=1.5,
                    error_kw={"elinewidth": 0.8}, label=ROW_LABEL[g[0]] + ("" if g == "D" else f", {s}"))
         ax.set_ylabel("recall"); ax.set_ylim(0, 1.0)
-        ax.legend(fontsize=7, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0),
-                  title=f"student {s}", title_fontsize=8)
+        ax.set_title(f"student {s}", fontsize=9)
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, [x.rsplit(",", 1)[0] for x in l], fontsize=8, ncol=3, loc="outside lower center")
     axes[-1].set_xticks(range(len(labels)), labels, rotation=30, ha="right", fontsize=7.5)
-    fig.suptitle(f"Per-class accuracy, linear SVM at 100 % labels — {cfg['dataset']['name']}",
-                 fontsize=10, y=1.0)
+    fig.suptitle(f"Per-class accuracy, linear SVM at 100 % labels — {cfg['dataset']['name']}", fontsize=10)
     fig.savefig(out / "figures" / "per_class_accuracy.png"); plt.close(fig)
 
     for s in sizes:
