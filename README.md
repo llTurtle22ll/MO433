@@ -113,7 +113,7 @@ Qualquer entrada da config pode ser sobrescrita com `--set chave=valor`
 Depois do `run_all.sh`, para cada dataset:
 
 ```bash
-bash run_extras.sh configs/stl10.yaml        # ~13 GPU-h por dataset nesta máquina
+bash run_extras.sh configs/stl10.yaml        # ~12 GPU-h por dataset nesta máquina
 EXTRAS="sizes epochs" bash run_extras.sh configs/eurosat.yaml   # só alguns
 python -m mo433.latex_tables --config configs/stl10.yaml        # report/tables/stl10_*.tex
 ```
@@ -141,6 +141,28 @@ só cronometram o ViT-L (42 h em 64 V100 para 800 épocas; 31 h em 128 núcleos 
 razão de FLOPs de um passo de pré-treino MAE B/L é 0,467 (medida com `FlopCounterMode`),
 então: 42 × 64 × 2 × 0,467 ≈ **2 511 GPU-horas V100** (pela rota TPU, 1 853 horas de núcleo
 TPU-v3).
+
+Gaps em que nenhum dos dois lados tem dispersão (os dois professores a 100 %, um único
+resultado determinístico cada) ficam com `conclusive` vazio: não há com o que comparar.
+
+**Execução (2026-11-10/11):** 34 treinos por dataset, 11,75 GPU-h medidas no STL-10 e
+11,78 no EuroSAT; todos os B passaram no checador de colapso (`sanity`), assim como o
+`D-mae`. SVM linear a 100 % dos rótulos (média sobre sementes; tabelas completas em
+`results/<ds>/extras/tables_extras.md`):
+
+| Encoder | STL-10 B | STL-10 C | EuroSAT B | EuroSAT C |
+|---|---|---|---|---|
+| XS (0,70 M) | 0,701 | 0,857 | 0,939 | 0,966 |
+| S (1,58 M) | 0,727 | 0,886 | 0,949 | 0,972 |
+| M (2,80 M) | 0,740 | 0,905 | 0,955 | 0,972 |
+| L (6,31 M) | 0,761 | 0,921 | 0,954 | 0,973 |
+| S, 25 épocas | 0,624 | 0,803 | 0,878 | 0,954 |
+| S, 50 épocas | 0,690 | 0,854 | 0,928 | 0,965 |
+| S, CLS + patch | — | 0,890 | — | 0,973 |
+| L, CLS + patch | — | 0,924 | — | 0,978 |
+| S, professor MAE | — | 0,714 | — | 0,939 |
+| L, professor MAE | — | 0,763 | — | 0,955 |
+| `D` (DINO) / `D-mae` | 0,987 / 0,957 | | 0,972 / 0,971 | |
 
 O esqueleto do relatório está em `report/main.tex` (carta, 11 pt, capa e seções exigidas,
 figuras e tabelas já incluídas, **sem texto**) e as referências em `report/references.bib`

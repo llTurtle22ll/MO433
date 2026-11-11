@@ -101,12 +101,14 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
   3 098 usado (ver comentário na config).
 * Commits na `projeto-pipeline`, que foi enviada e mergeada na `main` em 2026-11-10 (a pedido do usuário). Push só quando ele pedir.
 
-* **Extras (2026-11-10, em execução):** `run_extras.sh` para STL-10 e depois EuroSAT
-  (tamanhos XS/M, 25/50 épocas, patch tokens, professor MAE ViT-B/16; ~13 GPU-h por
-  dataset). Saídas em `results/<ds>/extras/` e `results/<ds>/report/` (CKA, por classe,
-  latência na CPU). Logs: `results/<ds>/run_extras.log`. Esqueleto LaTeX sem texto em
-  `report/` e `python -m mo433.latex_tables` para as tabelas. Custo do MAE estimado em
-  2 511 GPU-h (ver config).
+* **Extras concluídos (2026-11-10/11):** `run_extras.sh` no STL-10 e no EuroSAT (tamanhos
+  XS/M, 25/50 épocas, patch tokens, professor MAE ViT-B/16), 34 treinos e ~11,8 GPU-h por
+  dataset, todos os B passaram no checador. Saídas em `results/<ds>/extras/` e
+  `results/<ds>/report/` (CKA, por classe, latência na CPU); resumo numérico no README.
+  Esqueleto LaTeX sem texto em `report/`, tabelas em `report/tables/` (gerar de novo com
+  `python -m mo433.latex_tables`). Custo do MAE estimado em 2 511 GPU-h (ver config).
+  O MAE tem posto efetivo muito baixo (6 no STL-10, 3,6 no EuroSAT, contra 128 do DINO);
+  a destilação dele usou a mesma perda 1 − cosseno do DINO (sem centrar/padronizar alvos).
 
 ## Próximos passos
 

@@ -1,0 +1,23 @@
+{
+  "encoder": "D-mae",
+  "chance": 0.1,
+  "knn_acc_100pct": 0.868875,
+  "knn_acc_1pct": 0.5305,
+  "row": "D",
+  "size": "T",
+  "seed": 0,
+  "tag": "mae",
+  "params": 85798656,
+  "kmeans_nmi": 0.447122983724742,
+  "kmeans_ari": 0.2861379781197733,
+  "emb_std_mean": 0.008811228908598423,
+  "emb_std_x_sqrt_d": 0.24418393834899416,
+  "effective_rank": 6.002099514007568,
+  "feat_dim": 768,
+  "checks": {
+    "knn_above_2x_chance": true,
+    "emb_std_not_collapsed": true,
+    "kmeans_nmi_above_0.1": true
+  },
+  "passed": true
+}

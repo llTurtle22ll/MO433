@@ -77,7 +77,7 @@ def gap_table(g: pd.DataFrame, key_cols: list[str], key_names: list[str]) -> str
             if f not in gg.index:
                 cells.append("--"); continue
             r = gg.loc[f]
-            star = "$^{*}$" if r["conclusive"] else ""
+            star = "$^{*}$" if r["conclusive"] in (True, "True") else ""
             cells.append(f"{r['gap']:+.3f} $\\pm$ {r['spread']:.3f}{star}")
         rows.append([esc(PROBE.get(k, k)) for k in keys] + cells)
     return tabular(key_names + frac_header(), rows, "l" * len(key_names) + "c" * len(FRACS), rules)

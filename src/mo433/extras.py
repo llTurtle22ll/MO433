@@ -145,7 +145,9 @@ def _wide(summ: pd.DataFrame, groups: list[str], probe: str) -> pd.DataFrame:
 
 
 def gap_between(summ: pd.DataFrame, ga: str, gb: str) -> pd.DataFrame:
-    """mean(ga) - mean(gb) per (fraction, probe); conclusive if |gap| > sqrt(std_a²+std_b²)."""
+    """mean(ga) - mean(gb) per (fraction, probe); conclusive if |gap| > sqrt(std_a²+std_b²).
+    With no spread at all (two single deterministic runs, e.g. the two teachers at 100 %)
+    there is nothing to compare against, so `conclusive` is left empty."""
     a = summ[summ.group == ga].set_index(["fraction", "probe"])
     b = summ[summ.group == gb].set_index(["fraction", "probe"])
     idx = a.index.intersection(b.index)
@@ -157,7 +159,7 @@ def gap_between(summ: pd.DataFrame, ga: str, gb: str) -> pd.DataFrame:
         rows.append({"a": ga, "b": gb, "fraction": k[0], "probe": k[1],
                      "mean_a": ra["mean"], "std_a": ra["std"], "mean_b": rb["mean"],
                      "std_b": rb["std"], "gap": gap, "spread": spread,
-                     "conclusive": abs(gap) > spread})
+                     "conclusive": (abs(gap) > spread) if spread > 1e-9 else None})
     return pd.DataFrame(rows)
 
 

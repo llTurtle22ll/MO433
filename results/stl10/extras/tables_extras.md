@@ -197,7 +197,7 @@ Gaps (C-mae vs B, vs C with DINO, vs its own teacher; and D-mae vs D):
 | T | D-mae | D | 0.0100 | linear_svm | 0.7764 | 0.0107 | 0.9568 | 0.0027 | -0.1804 | 0.0111 | True |
 | T | D-mae | D | 0.1000 | linear_svm | 0.9326 | 0.0034 | 0.9785 | 0.0014 | -0.0458 | 0.0037 | True |
 | T | D-mae | D | 0.5000 | linear_svm | 0.9525 | 0.0011 | 0.9843 | 0.0007 | -0.0318 | 0.0013 | True |
-| T | D-mae | D | 1.0000 | linear_svm | 0.9574 | 0.0000 | 0.9869 | 0.0000 | -0.0295 | 0.0000 | True |
+| T | D-mae | D | 1.0000 | linear_svm | 0.9574 | 0.0000 | 0.9869 | 0.0000 | -0.0295 | 0.0000 | None |
 
 (all probes in `mae_gaps.csv`)
 

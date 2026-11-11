@@ -1,0 +1,23 @@
+{
+  "encoder": "B-M-s2",
+  "chance": 0.1,
+  "knn_acc_100pct": 0.9398148148148148,
+  "knn_acc_1pct": 0.8714814814814815,
+  "row": "B",
+  "size": "M",
+  "seed": 2,
+  "tag": "",
+  "params": 2804320,
+  "kmeans_nmi": 0.784095278165209,
+  "kmeans_ari": 0.7509274240495998,
+  "emb_std_mean": 0.040600333362817764,
+  "emb_std_x_sqrt_d": 0.6496053338050842,
+  "effective_rank": 35.62837219238281,
+  "feat_dim": 256,
+  "checks": {
+    "knn_above_2x_chance": true,
+    "emb_std_not_collapsed": true,
+    "kmeans_nmi_above_0.1": true
+  },
+  "passed": true
+}

@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Modelo & Parâm. (M) & Dim. & Res. & GFLOPs & GPU b=1 (ms) & GPU/img b=256 (ms) & CPU 1t b=1 (ms) & CPU 16t b=1 (ms) \\
+\midrule
+student-XS & 0.70 & 128 & 96 & 0.17 & 0.59 & 0.048 & 1.8 & 1.3 \\
+student-S & 1.58 & 192 & 96 & 0.38 & 0.55 & 0.085 & 3.4 & 1.8 \\
+student-M & 2.80 & 256 & 96 & 0.67 & 0.74 & 0.137 & 4.8 & 2.2 \\
+student-L & 6.31 & 384 & 96 & 1.50 & 0.78 & 0.202 & 9.3 & 3.4 \\
+resnet18 (timm, reference) & 11.18 & 512 & 96 & 0.67 & 1.23 & 0.084 & 12.2 & 4.5 \\
+teacher vit\_small\_patch16\_224.dino & 21.67 & 384 & 224 & 9.20 & 3.34 & 1.814 & 73.6 & 12.4 \\
+teacher vit\_base\_patch16\_224.mae & 85.80 & 768 & 224 & 35.13 & 8.51 & 5.841 & 270.9 & 38.0 \\
+\bottomrule
+\end{tabular}
