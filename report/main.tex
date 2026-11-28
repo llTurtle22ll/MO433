@@ -5,6 +5,7 @@
 % generativa não pode redigir o relatório (só revisar o texto).
 %
 % Compilar (a partir desta pasta):  latexmk -pdf main.tex
+% Overleaf: bash report/make_overleaf.sh gera report/overleaf.zip (Upload Project).
 % Tabelas: python -m mo433.latex_tables --config configs/stl10.yaml   (e eurosat.yaml)
 \documentclass[letterpaper,11pt]{article}
 \usepackage[utf8]{inputenc}
@@ -73,7 +74,7 @@
 \centering
 \caption{}  % parâmetros, FLOPs e latência dos encoders
 \label{tab:profile}
-\input{tables/stl10_profile}
+\resizebox{\linewidth}{!}{\input{tables/stl10_profile}}
 \end{table}
 
 \section{Dificuldades e soluções propostas}

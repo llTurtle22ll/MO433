@@ -166,8 +166,9 @@ resultado determinístico cada) ficam com `conclusive` vazio: não há com o que
 
 O esqueleto do relatório está em `report/main.tex` (carta, 11 pt, capa e seções exigidas,
 figuras e tabelas já incluídas, **sem texto**) e as referências em `report/references.bib`
-(confira cada entrada). Não há LaTeX instalado nesta máquina; dá para compilar no Overleaf
-subindo `report/` e as figuras de `results/`.
+(confira cada entrada). Não há LaTeX instalado nesta máquina. Para o Overleaf,
+`bash report/make_overleaf.sh` gera `report/overleaf.zip` (esqueleto, `.bib`, tabelas e todas
+as figuras, com os caminhos já ajustados) para "New Project → Upload Project".
 
 ## Como a comparação é mantida justa
 
