@@ -116,7 +116,12 @@ Depois do `run_all.sh`, para cada dataset:
 bash run_extras.sh configs/stl10.yaml        # ~12 GPU-h por dataset nesta máquina
 EXTRAS="sizes epochs" bash run_extras.sh configs/eurosat.yaml   # só alguns
 python -m mo433.latex_tables --config configs/stl10.yaml        # report/tables/stl10_*.tex
+python -m mo433.latex_numbers --config configs/stl10.yaml       # report/numbers/stl10.tex
 ```
+
+`mo433.latex_numbers` transforma cada número dos resultados numa macro LaTeX (`\acc`, `\gap`,
+`\gapc`, `\diag`, `\cost`, `\prof`, `\fact`, ...), para o texto do relatório citar valores
+sem copiá-los à mão; a lista de chaves fica no fim de cada `report/numbers/<ds>.tex`.
 
 Cada extra muda **uma** coisa em relação à comparação principal e reaproveita os treinos
 principais como referência: mesmas sementes, subconjuntos rotulados, pré-processamento e
