@@ -14,6 +14,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 cp report/main.tex report/references.bib "$STAGE/"
 cp -r report/tables "$STAGE/tables"
+cp -r report/numbers "$STAGE/numbers"
 for ds in stl10 eurosat; do
     for part in main extras report; do
         case $part in

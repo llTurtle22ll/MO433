@@ -141,6 +141,22 @@ def main():
     write(out, pre + "ablation", gap_table(ga.sort_values(["size", "dados"]), ["size", "dados"],
                                            ["Aluno", "Não rotul."]))
 
+    # individual runs (the spec asks for them for the 2-seed large student; S shown too)
+    raw = pd.read_csv(res / "probes_raw.csv")
+    raw["tag"] = raw["tag"].fillna("").astype(str)
+    ind = (raw[(raw.tag == "") & raw.row.isin(["B", "C"]) & (raw.probe == "linear_svm")]
+           .groupby(["row", "size", "seed", "fraction"]).accuracy.mean().unstack("fraction").reset_index())
+    ind["size"] = pd.Categorical(ind["size"], SIZES, ordered=True)
+    ind = ind.sort_values(["size", "row", "seed"])
+    rows, rules, last = [], [], None
+    for _, r in ind.iterrows():
+        if last is not None and r["size"] != last:
+            rules.append(len(rows))
+        last = r["size"]
+        rows.append([f"{r['row']}-{r['size']}", str(int(r["seed"]))] +
+                    [f"{r[f]:.3f}" if f in ind.columns else "--" for f in FRACS])
+    write(out, pre + "runs", tabular(["Encoder", "Semente"] + frac_header(), rows, "lc" + "c" * len(FRACS), rules))
+
     w = pd.read_csv(res / "worth_it.csv")
     rows = [[r["size"], f"{int(r['fraction'] * 100)}\\%", f"{r['B_gain_over_A']:.3f}", f"{r['C_gain_over_A']:.3f}",
              f"{r['B_gpu_h']:.2f}", f"{r['C_gpu_h']:.2f}", f"{r['B_gain_per_gpu_h']:.3f}",

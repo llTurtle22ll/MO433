@@ -39,7 +39,7 @@ pela ferramenta. **Revise-as, assuma-as ou altere-as e registre aqui o que mudou
 
 * Os números e as figuras são gerados pelo código, não escritos pela ferramenta. A
   ferramenta disparou as execuções (veja o registro abaixo).
-* O relatório.
+* O relatório, que foi escrito pelo aluno e posteriormente revisado pela ferramenta.
 
 ## Registro de alterações feitas pelo aluno
 
@@ -59,3 +59,5 @@ pela ferramenta. **Revise-as, assuma-as ou altere-as e registre aqui o que mudou
 | 2026-11-10/11 | `run_extras.sh` (STL-10 e EuroSAT) | executado pela ferramenta na GPU local; os números são gerados pelo código | sim (Claude Code) |
 | 2026-11-11 | `compare.py`, `extras.py`, `latex_tables.py` | após conferir as saídas: legenda única na figura por classe (o título cobria a legenda), ordem XS/S/M/L nas tabelas de CKA e por classe, e `conclusive` vazio quando a dispersão é zero (professor vs professor a 100 %, antes marcado como conclusivo com gap de −0,0002) | sim (Claude Code) |
 | 2026-11-28 | `report/make_overleaf.sh`, `report/main.tex` | script que empacota esqueleto, `.bib`, tabelas e figuras num zip para o Overleaf (reescreve os caminhos das figuras); tabela de perfil ajustada à largura da página | sim (Claude Code) |
+| 2026-11-29 | `latex_numbers.py`, `latex_tables.py` (tabela `*_runs`), `report/main.tex` | macros LaTeX geradas dos CSVs para citar números no texto; tabela das execuções individuais; no esqueleto, comentários por seção com o que o curso/especificação exigem, fatos do experimento (com fonte) e dados disponíveis — sem texto do relatório | sim (Claude Code) |
+| 2026-11-30 | `report/notas/secao2…8_*.md` | notas de apoio por seção do relatório (exigências do curso e da especificação, fatos e números com fonte, macros disponíveis, perguntas-guia para a análise) — material de estudo, **sem texto do relatório** | sim (Claude Code) |

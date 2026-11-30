@@ -1,12 +1,38 @@
 % Esqueleto do relatório do projeto MO433 (formato exigido: carta, 11 pt).
-% Contém SOMENTE estrutura: seções pedidas pelo curso e pela especificação, e as
-% figuras/tabelas geradas pelo código já incluídas. Todo o texto (resumo, análise,
-% legendas, conclusão) deve ser escrito pelo aluno: pelas regras da disciplina, IA
-% generativa não pode redigir o relatório (só revisar o texto).
+% Contém SOMENTE estrutura e material de apoio em comentários: o que cada seção precisa
+% conter (regras do curso e especificação), os fatos do experimento com a fonte de cada
+% um, e as macros/tabelas/figuras disponíveis. Todo o texto (resumo, análise, legendas,
+% conclusão) deve ser escrito pelo aluno: pelas regras da disciplina, IA generativa não
+% pode redigir o relatório (só revisar o texto). Nada nos comentários aparece no PDF.
 %
 % Compilar (a partir desta pasta):  latexmk -pdf main.tex
 % Overleaf: bash report/make_overleaf.sh gera report/overleaf.zip (Upload Project).
 % Tabelas: python -m mo433.latex_tables --config configs/stl10.yaml   (e eurosat.yaml)
+% Números: python -m mo433.latex_numbers --config configs/stl10.yaml  (e eurosat.yaml)
+%
+% ---------------------------------------------------------------- números no texto
+% Para citar um resultado sem copiá-lo à mão, use as macros (lista completa de chaves
+% no fim de numbers/stl10.tex e numbers/eurosat.tex; chave inexistente imprime "??"):
+%   \acc{stl10}{C-S}{svm}{1}          -> 0,709          (média; sonda knn|svm|rbf; fração 1|10|50|100)
+%   \accpm{stl10}{C-S}{svm}{1}        -> 0,709 ± 0,015  (média ± desvio, sementes × sorteios)
+%   \accp{stl10}{C-S}{svm}{100}       -> 88,6 %
+%   \gap{stl10}{C-S}{B-S}{svm}{1}     -> +0,188 ± 0,018 (diferença A − B ± dispersão)
+%   \gapc{stl10}{C-S}{B-S}{svm}{1}    -> conclusivo | inconclusivo
+%   \diag{stl10}{C-S}{nmi}            -> NMI do k-means (também ari, erank, std; \diagpm com ±)
+%   \cka{stl10}{C-L}{D}               -> CKA linear com o professor (D ou D-mae)
+%   \cost{stl10}{C-S}{gpuh}           -> GPU-h por treino (gpuh, teacherh, runs);
+%                                        \cost{stl10}{total}{main|ablation|extras|all|runs}
+%   \prof{stl10}{S}{params}           -> 1,58 (M); campos: name params dim res gflops
+%                                        gpulat1 gpulatimg cpulat1 cpulat16
+%   \worth{stl10}{S}{1}{Cpergpuhpre}  -> ganho sobre A por GPU-h com pré-treino
+%   \sanity{stl10}{D}{knn1}           -> sanity check (knn100 knn1 nmi erank passed)
+%   \pclass{stl10}{C-S}{cat}          -> recall por classe (SVM linear, 100 %)
+%   \fact{stl10}{lr}                  -> configuração (lr, batch_size, epochs, n_unlabeled,
+%                                        seeds_S, linear_C, rbf_C, rbf_gamma, device, ...)
+% Grupos: A-S, B-L, C-S-data50 (ablação), B-S-ep25, C-L-patch, C-S-mae, D, D-mae, ...
+% Gaps disponíveis: C−B, C−A, B−A (também com -data50), tamanhos XS/M, épocas,
+% patch (vs C e vs B), MAE (vs B, vs C, vs D-mae) e D-mae vs D.
+% Separador decimal: vírgula; para usar ponto, \newcommand{\decsep}{.} antes dos \input.
 \documentclass[letterpaper,11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
@@ -29,9 +55,20 @@
 \newcommand{\figextra}[2]{../results/#1/extras/figures/#2}
 \newcommand{\figrep}[2]{../results/#1/report/figures/#2}
 
+\input{numbers/macros}
+\input{numbers/stl10}
+\input{numbers/eurosat}
+
 \begin{document}
 
 % ============================================================ capa
+% EXIGIDO (curso, node5): nome da disciplina, nome, RA, data de entrega e, em seguida,
+% um resumo das técnicas e dos principais resultados.
+% CHECKLIST do resumo:
+%   [ ] a pergunta (C vs B com orçamento igual) e as quatro linhas A–D
+%   [ ] professor, aluno, método de B, datasets
+%   [ ] o resultado principal com número (\gap{...}) e se é conclusivo (\gapc{...})
+%   [ ] o resultado do custo (pré-treino do professor) e o do EuroSAT
 \begin{titlepage}
 \centering
 {\large MO433 --- Aprendizado Não Supervisionado\par}  % confira o nome oficial da disciplina
@@ -52,23 +89,88 @@
 
 % ============================================================ corpo
 \section{Introdução}
-% Pergunta do projeto, hipótese e definição de "valer a pena".
+% CHECKLIST:
+%   [ ] a pergunta da especificação: destilar um ViT auto-supervisionado congelado numa
+%       convnet pequena (C) supera treinar a mesma convnet diretamente (B), com orçamento igual?
+%   [ ] o papel de cada linha (especificação, Seç. 2): A separa "a destilação ajudou" de
+%       "qualquer pré-treino ajudou"; D mede quanto do professor sobrevive
+%   [ ] a hipótese a testar (C melhor com aluno pequeno e pouco dado/época; B alcança com
+%       aluno maior e mais dados) e o critério de "valer a pena" (acurácia por GPU-hora,
+%       contando o pré-treino publicado do professor)
+%   [ ] o que o relatório contém (datasets, extras)
 
 \section{Literatura estudada}
-% Obrigatórias: \citet{chen2020simclr}, \citet{grill2020byol}, \citet{caron2021dino},
-% \citet{bardes2022vicreg}, \citet{assran2023ijepa}, \citet{he2022mae}, \citet{hinton2015distilling},
-% \citet{fang2021seed}, \citet{koohpayegani2020compress}, \citet{gao2022disco} e ao menos uma de
-% destilação ViT→convnet (\citet{hao2023ofa}, \citet{liu2022crossarch}).
+% EXIGIDO (especificação, Seç. 1): citar SimCLR, BYOL, DINO, VICReg, I-JEPA, MAE; Hinton
+% et al. (KD); SEED, CompRess, DisCo; e ao menos um trabalho ViT→convnet. E dizer "o que
+% esses trabalhos deixam em aberto e como esta comparação trata disso".
+% Chaves no references.bib (confira cada entrada na fonte):
+%   métodos: \citet{chen2020simclr}, \citet{grill2020byol}, \citet{caron2021dino},
+%            \citet{bardes2022vicreg}, \citet{assran2023ijepa}, \citet{he2022mae}
+%   KD: \citet{hinton2015distilling}
+%   destilação auto-supervisionada: \citet{fang2021seed}, \citet{koohpayegani2020compress},
+%            \citet{gao2022disco}
+%   ViT→convnet: \citet{hao2023ofa}, \citet{liu2022crossarch}
+%   ferramentas/dados: \citet{dosovitskiy2021vit}, \citet{he2016resnet}, \citet{coates2011stl10},
+%            \citet{helber2019eurosat}, \citet{kornblith2019cka}, \citet{vandermaaten2008tsne},
+%            \citet{roy2007effrank}, \citet{loshchilov2019adamw}, \citet{pedregosa2011sklearn},
+%            \citet{wightman2019timm}, \citet{susmelj2020lightly}, \citet{riba2020kornia}
+% PERGUNTAS para organizar a seção:
+%   - qual família é cada método (contrastivo, sem negativos, reconstrução, preditivo)?
+%   - SEED/CompRess/DisCo destilam de qual professor para qual aluno? Com que objetivo?
+%   - essas comparações igualam o orçamento do aluno entre destilar e treinar direto?
+%     Contam o custo de pré-treino do professor?
 
 \section{Metodologia e algoritmos implementados}
+% EXIGIDO (especificação, Seç. 8): dizer qual dataset, método, arquiteturas, splits e
+% sementes foram usados. Hardware (Seç. 3.9).
+
 \subsection{Dados e pipelines de transformação}
+% FATOS (configs/*.yaml, src/mo433/data.py):
+%   STL-10: 96 px nativo; não rotulado = subconjunto fixo de \fact{stl10}{n_unlabeled} das
+%     100 000 imagens (semente 0, independente da semente de treino); sondas no split
+%     train (5 000), teste no split test (8 000).
+%   EuroSAT: 64 px redimensionado para 96; sem split oficial: divisão estratificada 80/20
+%     fixa (semente 0) = 21 600 treino / 5 400 teste; não rotulado = \fact{eurosat}{n_unlabeled}
+%     imagens do treino, sem rótulos. As imagens das sondas fazem parte do conjunto não
+%     rotulado (a especificação, Seç. 4.2, pede para declarar isso explicitamente).
+%   Frações rotuladas 1/10/50/100 %, 3 sorteios estratificados gerados uma vez
+%     (código da especificação), salvos em results/<ds>/label_subsets.pkl.
+%   Augmentação de treino (B e C iguais): parâmetros do VICRegViewTransform do lightly:
+%     crop escala mín. 0,08; flip 0,5; color jitter p=0,8 (brilho 0,8×0,5, contraste
+%     0,8×0,5, saturação 0,4×0,5, matiz 0,2×0,5); cinza 0,2; blur 0,5 com sigma (0,2; 2,0);
+%     solarização 0,1. Executada na GPU (kornia) — ver throughput abaixo.
+%   Avaliação: transformação determinística (resize + center crop + normalize) igual
+%     para todos os encoders.
+% EXIGIDO (Seç. 4.2): viés ImageNet do STL-10 (imagens vêm do ImageNet, o professor pode
+%   tê-las visto) e por que o EuroSAT foi incluído.
+
 \subsection{Professor (linha D)}
+% FATOS: \fact{stl10}{teacher} (timm, checkpoint público DINO, \prof{stl10}{D}{params} M
+%   parâmetros, token CLS de \prof{stl10}{D}{dim} dimensões), entrada 224 px (redimensionada
+%   por bicúbica a partir de 96), fp16 sob no_grad, sempre em eval().
+%   Sanity check (k-NN, std do embedding, NMI): STL-10 k-NN 100 % = \sanity{stl10}{D}{knn100},
+%   1 % = \sanity{stl10}{D}{knn1}, NMI = \sanity{stl10}{D}{nmi}; EuroSAT k-NN 100 % =
+%   \sanity{eurosat}{D}{knn100}, NMI = \sanity{eurosat}{D}{nmi}.
+%   Custo de pré-treino: \fact{stl10}{teacher_pretrain_gpuh} GPU-h (estimativa; intervalo
+%   2 662–3 098; fontes no comentário de configs/stl10.yaml). Citar como estimativa.
+% EXIGIDO (Seç. 2): citar o checkpoint; informar parâmetros do professor e do aluno.
+
 \subsection{Projeto do aluno}
-\subsection{Linha B: treino direto (VICReg)}
-\subsection{Linha C: destilação}
-\subsection{Linha A e protocolo de avaliação}
-% Sondas, frações, sorteios, pré-processamento, escolha de C/γ, critério de "conclusivo".
-\subsection{Orçamento e custo medido}
+% EXIGIDO (Seç. 2.1): justificar cada decisão — profundidade, larguras, stem,
+%   downsampling, normalização, ativação; família de tamanhos com uma única regra de
+%   escala; parâmetros, FLOPs e latência de cada um; adequação à resolução.
+% FATOS (src/mo433/models.py, configs/stl10.yaml):
+%   convnet residual própria: stem conv 3×3/s2 + 3×3/s1 (96 → 48), 4 estágios × 2 blocos
+%   básicos, larguras (w, 2w, 4w, 8w), BN + ReLU, GAP, sem cabeça de classificação; o último
+%   BN de cada bloco começa zerado. Regra de escala: só a largura w.
+%   S: w = \fact{stl10}{width_S} -> \prof{stl10}{S}{params} M, \prof{stl10}{S}{dim}-d,
+%      \prof{stl10}{S}{gflops} GFLOPs;  L: w = \fact{stl10}{width_L} -> \prof{stl10}{L}{params} M,
+%      \prof{stl10}{L}{dim}-d, \prof{stl10}{L}{gflops} GFLOPs. Extras: XS (w = \fact{stl10}{width_XS}),
+%      M (w = \fact{stl10}{width_M}). Referência: resnet18 \prof{stl10}{resnet18}{params} M.
+%   Latência: GPU fp32, eval(), lote 1 e lote \fact{stl10}{latency_batch}, 10 iterações de
+%   aquecimento, média de 50; CPU com 1 e 16 threads (lote 1). Tabela \ref{tab:profile}.
+% CAVEAT exigido (Seç. 2): dimensões das features diferem (\prof{stl10}{S}{dim},
+%   \prof{stl10}{L}{dim}, professor \prof{stl10}{D}{dim}) -> capacidade das sondas difere.
 
 \begin{table}[H]
 \centering
@@ -77,9 +179,78 @@
 \resizebox{\linewidth}{!}{\input{tables/stl10_profile}}
 \end{table}
 
+\subsection{Linha B: treino direto (VICReg)}
+% FATOS: VICReg (lightly), expander 3 camadas × 2048, λ = 25, μ = 25, ν = 1; as duas vistas
+%   passam juntas pelo backbone. Projetor descartado depois do treino.
+%   Checagem de colapso: std das features normalizadas por época + sanity nas features
+%   (k-NN a 100 % > 2× acaso, std × √d > 0,1, NMI > 0,1). Todos os B passaram
+%   (results/<ds>/sanity/*.json), ex.: \sanity{stl10}{B-S-s0}{passed}.
+% EXIGIDO (Seç. 2): dizer por que VICReg (e não o método do professor) e o CAVEAT: C vs B
+%   difere na fonte da supervisão E no objetivo (cosseno vs VICReg), então o gap não pode
+%   ser atribuído só à destilação.
+
+\subsection{Linha C: destilação}
+% FATOS: projetor Linear → BN1d → GELU → Linear(\prof{stl10}{D}{dim}) sobre o vetor do
+%   aluno; perda 1 − cosseno com o token CLS do professor. Professor e aluno veem a MESMA
+%   vista aumentada (o professor a recebe redimensionada para 224 px). Projetor descartado.
+%   O forward do professor é cronometrado à parte (CUDA events): \cost{stl10}{C-S}{teacherh}
+%   GPU-h por treino de C-S, de \cost{stl10}{C-S}{gpuh} no total.
+
+\subsection{Linha A e protocolo de avaliação}
+% FATOS (src/mo433/probes.py, extract.py):
+%   A: aluno com inicialização aleatória, BN em eval() com estatísticas padrão (exigido
+%     declarar, Seç. 2). Mesmas sementes de B/C.
+%   Encoders congelados; features extraídas uma vez e cacheadas.
+%   Pré-processamento: L2 e depois StandardScaler ajustado no subconjunto de treino da sonda.
+%   Sondas: k-NN cosseno com k = min(20, n por classe); SVM linear; SVM RBF.
+%   C e γ escolhidos uma única vez por CV de \fact{stl10}{probe_cv_folds} folds em
+%     \fact{stl10}{probe_tuned_on} a 100 % e congelados para todos:
+%     C linear = \fact{stl10}{linear_C}; RBF C = \fact{stl10}{rbf_C}, γ = \fact{stl10}{rbf_gamma}
+%     (EuroSAT: \fact{eurosat}{linear_C}, \fact{eurosat}{rbf_C}, \fact{eurosat}{rbf_gamma}).
+%   SVM RBF subamostrado a \fact{stl10}{rbf_max_train} exemplos (só afeta o EuroSAT,
+%     cujo treino tem 21 600 imagens; exigido declarar, Seç. 3.6).
+%   Sementes: S = \fact{stl10}{seeds_S}; L = \fact{stl10}{seeds_L}; × 3 sorteios por fração.
+%   Critério: gap "conclusivo" somente se |gap| > √(σ_B² + σ_C²), com σ sobre sementes ×
+%     sorteios (exigido tratar diferenças menores que a dispersão como inconclusivas).
+%   Diagnósticos: k-means (k = nº de classes) NMI/ARI, std × √d, posto efetivo; t-SNE de
+%     2 000 pontos do teste, perplexidade 30, mesmos parâmetros para todos.
+
+\subsection{Orçamento e custo medido}
+% EXIGIDO (Seç. 3.9): hardware; throughput medido antes de fixar subconjunto e épocas.
+% FATOS: GPU: \fact{stl10}{device}. CPU (latência): \fact{stl10}{cpu_device}.
+%   Throughput (img/s, lote 256, AMP): carregador com augmentação na GPU
+%   \fact{stl10}{thr_loader_gpu}, na CPU (lightly) \fact{stl10}{thr_loader_lightly};
+%   forward do professor \fact{stl10}{thr_teacher_fwd}; passo B-S \fact{stl10}{thr_step_B_S},
+%   C-S \fact{stl10}{thr_step_C_S}, B-L \fact{stl10}{thr_step_B_L}, C-L \fact{stl10}{thr_step_C_L}.
+%   Orçamento (B = C): \fact{stl10}{epochs} épocas, lote \fact{stl10}{batch_size}, AdamW
+%   lr \fact{stl10}{lr} (varredura 5e-4…8e-3 com a mesma grade para B e C, 20 épocas:
+%   results/stl10/sweep/), weight decay \fact{stl10}{weight_decay} (sem wd em BN/bias),
+%   warmup \fact{stl10}{warmup_epochs} épocas + cosseno até \fact{stl10}{min_lr_ratio} do lr,
+%   AMP fp16, channels_last. Por passo, B faz forward de 2 vistas e C de 1 (mesmo lote e passos).
+%   GPU-h medidas: principal \cost{stl10}{total}{main}, ablação \cost{stl10}{total}{ablation},
+%   extras \cost{stl10}{total}{extras} (EuroSAT: \cost{eurosat}{total}{main},
+%   \cost{eurosat}{total}{ablation}, \cost{eurosat}{total}{extras}).
+
 \section{Dificuldades e soluções propostas}
+% FATOS registrados (AI_USAGE.md, histórico do git) — escolha os relevantes:
+%   - o espelho ai.stanford.edu recusava conexão; STL-10 baixado de cs.stanford.edu (md5 conferido)
+%   - carregador com augmentação na CPU era o gargalo (\fact{stl10}{thr_loader_lightly} vs
+%     \fact{stl10}{thr_loader_gpu} img/s na GPU) -> augmentação movida para a GPU (kornia)
+%   - bug: yield dentro de no_grad desligava o autograd no treino (TrainStream)
+%   - bug: YAML 1.1 lia "5e-4" como string, quebrando a varredura
+%   - lr inicial 1e-3 trocado por 4e-3 após varredura igual para B e C
+%   - custo de pré-treino do DINO não publicado diretamente: estimado de duas fontes
+%     (2 662 e 3 098 GPU-h)
+%   - MAE: custo do ViT-B não publicado (estimado a partir do ViT-L pela razão de FLOPs);
+%     features com posto efetivo muito baixo (\diag{stl10}{D-mae}{erank} no STL-10,
+%     \diag{eurosat}{D-mae}{erank} no EuroSAT, contra \diag{stl10}{D}{erank} do DINO)
+%   - EuroSAT sem split não rotulado: imagens das sondas dentro do conjunto não rotulado
 
 \section{Resultados}
+% EXIGIDO (Seç. 8): tabela de resultados, curva label-efficiency (figura principal,
+%   Seç. 3.6), painel de projeções, ablação; para o aluno L (2 sementes), mostrar as
+%   execuções individuais (Seç. 2) — tabelas *_runs.
+
 \subsection{STL-10}
 
 \begin{table}[H]
@@ -95,6 +266,14 @@
 \caption{}
 \label{fig:stl10-labeleff}
 \end{figure}
+% Outras sondas: label_efficiency_knn.png, label_efficiency_rbf_svm.png.
+
+\begin{table}[H]
+\centering
+\caption{}  % execuções individuais (SVM linear, média dos 3 sorteios)
+\label{tab:stl10-runs}
+\input{tables/stl10_runs}
+\end{table}
 
 \begin{figure}[H]
 \centering
@@ -102,10 +281,11 @@
 \caption{}
 \label{fig:stl10-tsne}
 \end{figure}
+% Também: projection_tsne_L.png.
 
 \begin{table}[H]
 \centering
-\caption{}  % gap C − B com dispersão
+\caption{}  % gap C − B com dispersão; * = conclusivo
 \label{tab:stl10-gap}
 \input{tables/stl10_gap}
 \end{table}
@@ -118,6 +298,19 @@
 \end{figure}
 
 \subsubsection{Ablação: quantidade de dados não rotulados}
+% EXIGIDO (Seç. 5): dizer o que a ablação testa, o que se esperava e o que foi
+%   encontrado; grade (configuração × tamanho) com o gap C − B em cada célula; dizer se o
+%   gap muda na mesma direção nos dois tamanhos.
+% FATOS: 50 % = prefixo do subconjunto (\fact{stl10}{n_unlabeled}/2 imagens); mesmas
+%   épocas -> metade dos passos, B e C continuam pareados.
+% DADOS: \gap{stl10}{C-S-data50}{B-S-data50}{svm}{1} vs \gap{stl10}{C-S}{B-S}{svm}{1}, etc.
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:stl10-ablation}
+\input{tables/stl10_ablation}
+\end{table}
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\figstl{ablation_grid.png}}
@@ -126,6 +319,8 @@
 \end{figure}
 
 \subsubsection{Custo: o desvio pelo professor compensa?}
+% DADOS: \worth{stl10}{S}{1}{Bpergpuh}, \worth{stl10}{S}{1}{Cpergpuh} (sem pré-treino),
+%   \worth{stl10}{S}{1}{Cpergpuhpre} (com pré-treino); colunas da tabela abaixo.
 \begin{table}[H]
 \centering
 \caption{}
@@ -142,6 +337,8 @@
 \end{table}
 
 \subsection{EuroSAT (fora do domínio do ImageNet)}
+% Mesmas tabelas/figuras do STL-10 existem para o EuroSAT (tables/eurosat_*.tex e
+% figures de \figeuro): runs, gap, ablation, worth, diagnostics, tsne, gap_vs_params.
 \begin{table}[H]
 \centering
 \caption{}
@@ -156,14 +353,41 @@
 \label{fig:eurosat-labeleff}
 \end{figure}
 
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:eurosat-gap}
+\input{tables/eurosat_gap}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{}
+\label{tab:eurosat-ablation}
+\input{tables/eurosat_ablation}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{\figeuro{projection_tsne_S.png}}
+\caption{}
+\label{fig:eurosat-tsne}
+\end{figure}
+
 \subsection{Experimentos extras}
+% Seç. 9 da especificação (opcionais). Cada extra muda UMA coisa em relação à
+% comparação principal; mesmas sondas, sorteios e C/γ congelados.
+
 \subsubsection{Tamanho do aluno}
+% FATOS: XS (\prof{stl10}{XS}{params} M) e M (\prof{stl10}{M}{params} M), mesma regra de
+%   escala (largura); B e C com 3 sementes cada, + A.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\figextra{stl10}{sizes_accuracy_vs_params.png}}
 \caption{}
 \label{fig:extra-sizes}
 \end{figure}
+% Também: sizes_gap_vs_params.png (gap com dispersão vs parâmetros, 4 tamanhos).
 
 \begin{table}[H]
 \centering
@@ -173,6 +397,8 @@
 \end{table}
 
 \subsubsection{Duração do treino}
+% FATOS: aluno S, 25 e 50 épocas (warmup 10 % das épocas), B e C, 3 sementes;
+%   custo: \cost{stl10}{B-S-ep25}{gpuh}, \cost{stl10}{C-S-ep25}{gpuh} GPU-h por treino.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\figextra{stl10}{epochs_S.png}}
@@ -181,6 +407,8 @@
 \end{figure}
 
 \subsubsection{Destilação de patch tokens}
+% FATOS: perda cos(CLS) + 1,0 × cos médio por posição; cabeça 1×1 no mapa final do aluno
+%   (6×6) contra a grade 14×14 do professor reduzida por média de área a 6×6; C, S (3) e L (2).
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\figextra{stl10}{patch_comparison.png}}
@@ -189,6 +417,11 @@
 \end{figure}
 
 \subsubsection{Segundo professor (MAE)}
+% FATOS: \fact{stl10}{mae_teacher} (\prof{stl10}{D-mae}{params} M, \prof{stl10}{D-mae}{dim}-d,
+%   média dos patch tokens após o LayerNorm final); mesma perda 1 − cosseno e mesmo
+%   projetor do DINO (alvos não centrados/padronizados). Custo de pré-treino estimado:
+%   \fact{stl10}{mae_pretrain_gpuh} GPU-h V100 (fontes na config). Forward do MAE no treino:
+%   \cost{stl10}{C-S-mae}{teacherh} GPU-h por treino de C-S-mae.
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{\figextra{stl10}{mae_comparison.png}}
@@ -197,6 +430,8 @@
 \end{figure}
 
 \subsubsection{Similaridade com o professor (CKA) e acurácia por classe}
+% FATOS: CKA linear (Kornblith et al., 2019) no split de teste, depois do mesmo
+%   pré-processamento das sondas; recall por classe com a SVM linear a 100 %.
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.7\linewidth]{\figrep{stl10}{cka_matrix.png}}
@@ -212,21 +447,63 @@
 \end{figure}
 
 \section{Análise}
-% As 6 perguntas da seção "Analyze" da especificação.
+% As 6 perguntas da seção "Analyze" (especificação, Seç. 6), com os dados que servem a
+% cada uma. As respostas e a argumentação são do aluno.
+
 \subsection{A destilação vence o treino direto?}
+% Pergunta: "Does distillation beat direct training? At which label fraction does the
+%   answer change? Is the difference larger than the seed-to-seed spread?"
+% DADOS: tab:stl10-gap, tab:eurosat-gap; \gap{<ds>}{C-S}{B-S}{svm}{1..100} e \gapc;
+%   linha A: \gap{<ds>}{B-S}{A-S}{svm}{1}, \gap{<ds>}{C-S}{A-S}{svm}{1}.
+% LEMBRAR (Seç. 2): o caveat objetivo × fonte da supervisão; L com só 2 sementes.
+
 \subsection{Quanto do professor sobrevive à compressão?}
+% Pergunta: "How much of the teacher survives compression (C vs. D), at what cost in
+%   parameters and latency?"
+% DADOS: \acc{<ds>}{C-L}{svm}{100} vs \acc{<ds>}{D}{svm}{100}; \gap{stl10}{C-S}{D}{svm}{1};
+%   \prof{stl10}{S}{params} vs \prof{stl10}{D}{params}; \prof{stl10}{S}{cpulat1} vs
+%   \prof{stl10}{D}{cpulat1} ms; \cka{<ds>}{C-S}{D}; fig:cka, fig:perclass.
+
 \subsection{O desvio pelo professor compensa?}
+% Pergunta: "Account for [the teacher's published pretraining cost plus your
+%   distillation GPU-hours] when you judge whether the detour was worth it."
+% DADOS: tab:stl10-worth; \fact{stl10}{teacher_pretrain_gpuh} GPU-h (estimativa);
+%   \cost{<ds>}{C-S}{teacherh}; \worth{<ds>}{S|L}{1..100}{Bpergpuh|Cpergpuh|Cpergpuhpre}.
+% PERGUNTAS: o pré-treino é custo único, reaproveitável por vários alunos/tarefas? Quantos
+%   alunos seriam necessários para amortizá-lo?
+
 \subsection{Os diagnósticos não supervisionados concordam com as sondas?}
+% Pergunta: "Do the unsupervised diagnostics agree with the probes? If two encoders score
+%   the same on the SVM but their k-means NMI differs, what changed?"
+% DADOS: tab:stl10-diag; \diag{<ds>}{grupo}{nmi|ari|erank|std}; pares com SVM parecida:
+%   ex. C-S-patch vs C-S, C-L-mae vs B-L (\acc e \diag de cada um).
+
 \subsection{O gap C$-$B muda com o tamanho do aluno?}
+% Pergunta: "Does the C-versus-B gap change with the size of the student? Plot the gap
+%   (with its spread) against the number of student parameters, and say whether B
+%   overtakes C for larger students and at which label fraction."
+% DADOS: fig:stl10-gap (2 tamanhos) e sizes_gap_vs_params.png (4 tamanhos);
+%   \gap{<ds>}{C-XS}{B-XS}{svm}{f} ... \gap{<ds>}{C-L}{B-L}{svm}{f}.
+
 \subsection{Efeito de poucas épocas e poucos dados}
+% Pergunta (Seç. 6, item 6): analisar os resultados sabendo que poucas épocas / pouco
+%   dado podem produzir resultados fracos.
+% DADOS: ablação 50 % (tab:stl10-ablation); épocas 25/50/100 (fig:extra-epochs,
+%   \gap{<ds>}{C-S-ep25}{B-S-ep25}{svm}{f}); orçamento total de \fact{stl10}{epochs} épocas
+%   em \fact{stl10}{n_unlabeled} imagens.
 
 \section{Uso de IA generativa}
-% Obrigatório (regras do curso): quais trechos/etapas do código tiveram apoio de IA.
-% Ver AI_USAGE.md na raiz do repositório.
+% Obrigatório (regras do curso, node6): quais trechos/etapas do código tiveram apoio de
+% IA. A lista completa está em AI_USAGE.md (raiz do repositório). A ferramenta pode ser
+% citada com \citet{anthropic_claudecode}.
 
 \clearpage
 \section{Conclusão e sugestões de melhoria}
-% A última página traz a conclusão e as sugestões de melhoria.
+% EXIGIDO (curso): a última página traz a conclusão e as sugestões de melhoria.
+% Pontos em aberto registrados no projeto (para as sugestões, se quiser):
+%   - B com o método do professor (DINO na convnet) para isolar o efeito do objetivo
+%   - alvos do MAE centrados/padronizados antes da destilação
+%   - mais sementes no aluno L; mais épocas/dados
 
 \bibliographystyle{plainnat}
 \bibliography{references}
