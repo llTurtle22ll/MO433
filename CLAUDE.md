@@ -51,10 +51,10 @@ Requisitos-chave da especificação (o README tem a tabela completa, ligando cad
   estudada, dificuldades, soluções propostas, algoritmos implementados e resultados com
   ilustrações e discussão. A última página traz a conclusão e sugestões de melhoria.
   Prazo e tamanho a anunciar.
-* **IA generativa** (node6): permitida no código, mas deve ser documentada e citada no
+* **IA generativa** (node6): permitida no código, mas deve ser documentada e citada no 
   relatório, indicando quais trechos ou etapas tiveram apoio. **Proibida na redação do
   relatório** (exceto para revisar o texto) e na prova. Ver `AI_USAGE.md`.
-  **Não escrever o relatório pelo aluno.**
+-  **Não escrever o relatório pelo aluno.**
 * Plágio ou fraude: nota final zero para todos os envolvidos (node7), além da Cláusula de
   Honestidade e Lisura Acadêmica (node8).
 * Leituras obrigatórias a citar: SimCLR, BYOL, DINO, VICReg, I-JEPA, MAE; Hinton et al.
