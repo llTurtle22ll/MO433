@@ -55,7 +55,7 @@ uv pip install -e .            # ou: pip install -r requirements.txt && pip inst
 No **Colab/Kaggle** (GPU T4/P100, recomendado; a especificação pressupõe 8–12 GB):
 
 ```bash
-!git clone <este repositório> MO433 && cd MO433 && pip install -q -e .
+!git clone https://github.com/llTurtle22ll/MO433.git MO433 && cd MO433 && pip install -q -e .
 !bash run_all.sh configs/stl10.yaml
 ```
 
@@ -77,12 +77,35 @@ O download do `torchvision` é pulado quando os arquivos de `data/stl10_binary/`
 
 ## Reprodução
 
-Tudo, do zero (gera todas as tabelas e figuras):
+Todas as tabelas e figuras são regeneradas do zero, nesta ordem, para cada dataset
+(`configs/stl10.yaml` e `configs/eurosat.yaml`):
 
 ```bash
-bash run_all.sh configs/stl10.yaml     # estudo completo (GPU)
-bash run_all.sh configs/smoke.yaml     # teste rápido na CPU com dados sintéticos (~10 min)
+bash run_all.sh configs/stl10.yaml       # 1. comparação principal + ablação (~5,2 GPU-h)
+bash run_extras.sh configs/stl10.yaml    # 2. experimentos extras (~11,8 GPU-h)
+python -m mo433.latex_tables  --config configs/stl10.yaml   # 3. tabelas LaTeX do relatório
+python -m mo433.latex_numbers --config configs/stl10.yaml   # 4. macros de números do relatório
+bash report/make_overleaf.sh             # 5. (opcional) zip para o Overleaf
 ```
+
+O mesmo vale para `configs/eurosat.yaml` (5,2 + 11,8 GPU-h). O teste rápido na CPU, com
+dados sintéticos, exercita o pipeline inteiro em poucos minutos (os números não
+significam nada):
+
+```bash
+bash run_all.sh configs/smoke.yaml && bash run_extras.sh configs/smoke.yaml
+```
+
+A varredura de taxa de aprendizado **não** faz parte do `run_all.sh`: o valor escolhido
+(4e-3) já está em `configs/stl10.yaml`. Para refazê-la (~0,6 GPU-h):
+
+```bash
+python -m mo433.sweep --config configs/stl10.yaml --param train.lr --values 5e-4 1e-3 2e-3 4e-3 8e-3 --epochs 20
+```
+
+`SKIP_THROUGHPUT=1 bash run_all.sh ...` pula a medição de throughput (só informativa).
+Os scripts são idempotentes: treinos, features e sondas já existentes são reaproveitados,
+então, para refazer uma etapa, apague a saída dela (ou use `--overwrite`, onde existir).
 
 Etapa por etapa (o `run_all.sh` só encadeia estes comandos):
 
@@ -91,7 +114,7 @@ Etapa por etapa (o `run_all.sh` só encadeia estes comandos):
 | Cache dos dados + subconjuntos rotulados (gerados **uma vez**) | `python -m mo433.make_subsets` | `data/cache/*.npz`, `results/stl10/label_subsets.pkl` |
 | Sanity check do professor (k-NN, std do embedding, NMI) | `python -m mo433.sanity --encoder D` | `results/stl10/sanity/D.json` |
 | Throughput (loader, passo de B, forward do professor, passo de C) | `python -m mo433.throughput` | `results/stl10/throughput.json` |
-| Varredura curta de hiperparâmetros, mesma grade para B e C (CV no split de treino) | `python -m mo433.sweep --param train.lr --values 5e-4 1e-3 2e-3 --epochs 20` | `results/stl10/sweep/` |
+| Varredura curta de hiperparâmetros, mesma grade para B e C (CV no split de treino; fora do `run_all.sh`) | `python -m mo433.sweep --param train.lr --values 5e-4 1e-3 2e-3 4e-3 8e-3 --epochs 20` | `results/stl10/sweep/` |
 | Treino linha B / C | `python -m mo433.train --row B --size S --seed 0` | `runs/stl10/B-S-s0/{backbone.pt,log.csv,summary.json}` |
 | Treino da ablação | `... --set train.data_frac=0.5` | `runs/stl10/B-S-s0-data50/` |
 | Lista de todos os treinos | `python -m mo433.registry` | stdout |
@@ -107,6 +130,94 @@ Etapa por etapa (o `run_all.sh` só encadeia estes comandos):
 
 Qualquer entrada da config pode ser sobrescrita com `--set chave=valor`
 (ex.: `--set train.epochs=50 dataset.n_unlabeled=10000`).
+
+### De onde vem cada tabela e figura
+
+Todos os caminhos são relativos a `results/<ds>/` (`<ds>` = `stl10` ou `eurosat`). Os
+arquivos abaixo estão versionados no git; os checkpoints (`runs/`) e as features
+(`features/`) não, por tamanho, e são recriados pelos scripts.
+
+| Saída | O que é | Gerada por |
+|---|---|---|
+| `tables.md` | tabela principal (encoder × fração × sonda, média ± desvio), execuções individuais, gap C−B, retenção C/D, grade da ablação, custo por treino, ganho por GPU-h, diagnósticos | `mo433.analyze` |
+| `table_summary.csv`, `gap_*_minus_*.csv`, `training_costs.csv`, `worth_it.csv`, `table_diagnostics.csv` | os mesmos dados em CSV | `mo433.analyze` |
+| `probes_raw.csv`, `probes/*.csv` | acurácia de cada sonda por encoder, semente, fração e sorteio | `mo433.probes evaluate` |
+| `diagnostics.csv` | k-means NMI/ARI, std × √d e posto efetivo por encoder | `mo433.probes diagnose` |
+| `label_subsets.pkl` | os 3 sorteios estratificados de cada fração | `mo433.make_subsets` |
+| `probe_hparams.json` | C/γ das SVMs, escolhidos por CV em B-S-s0 a 100 % | `mo433.probes tune` |
+| `sanity/*.json` | sanity check do professor e checagem de colapso de B | `mo433.sanity` |
+| `model_profile.csv` | parâmetros, FLOPs e latência na GPU | `mo433.profile_models` |
+| `throughput.json` | throughput do loader, do passo de treino e do professor | `mo433.throughput` |
+| `sweep/sweep_train.lr.csv` | varredura de lr (só STL-10) | `mo433.sweep` |
+| `figures/label_efficiency_{linear_svm,knn,rbf_svm}.png` | curva label-efficiency (figura principal) | `mo433.plots` |
+| `figures/projection_tsne_{S,L}.png`, `tsne/*.npz` | painel de 4 projeções t-SNE | `mo433.probes project` + `mo433.plots` |
+| `figures/gap_vs_params.png` | gap C−B (± dispersão) vs parâmetros do aluno | `mo433.plots` |
+| `figures/ablation_grid.png` | grade da ablação (dados × tamanho) | `mo433.plots` |
+| `figures/training_curves.png` | perda e std das features por época | `mo433.plots` |
+| `extras/tables_extras.md`, `extras/*.csv`, `extras/figures/*.png` | extras: tamanhos, épocas, patch tokens, professor MAE | `mo433.extras evaluate` + `mo433.extras report` |
+| `extras/model_profile_extras.csv` | perfil dos tamanhos e professores extras (GPU) | `mo433.profile_models --extras` |
+| `report/tables_report.md`, `report/*.csv`, `report/figures/*.png` | CKA, acurácia por classe, matrizes de confusão, tabela de latência na CPU | `mo433.compare` |
+| `report/model_profile_cpu_t{1,16}.csv` | latência na CPU com 1 e 16 threads | `mo433.profile_models --device cpu` |
+| `report/tables/<ds>_*.tex` (raiz do repo) | tabelas LaTeX do relatório | `mo433.latex_tables` |
+| `report/numbers/<ds>.tex`, `macros.tex` (raiz do repo) | números do relatório como macros LaTeX | `mo433.latex_numbers` |
+| `run_all.log`, `run_extras.log`, `sweep_lr.log` | logs das execuções usadas | saída dos scripts |
+
+### Verificação de reprodutibilidade (2026-11-30)
+
+Feita na mesma máquina e no mesmo ambiente dos resultados versionados (RTX 5070 Ti
+Laptop, torch 2.15.0+cu132, venv do projeto), com tudo gravado num diretório separado
+(`--set paths.results=... paths.features=... paths.runs=...`) e comparado depois com o
+que está no git.
+
+1. **Treino.** B-S-s0 e C-S-s0 foram treinados de novo do zero. Os pesos ficaram idênticos
+   bit a bit (os 126 tensores) e a perda final também. Só as GPU-horas medidas mudaram.
+2. **Features.** A-S-s0, B-S-s0, C-S-s0, C-L-s1 e D foram extraídos de novo, e as features
+   ficaram idênticas bit a bit (diferença máxima 0). A partir delas, `sanity`,
+   `probes tune` (mesmos C/γ), `probes evaluate` e `probes diagnose` deram os mesmos
+   números.
+3. **Pós-processamento, nos dois datasets.** A partir das features em cache, foi refeito
+   tudo o que vem depois:
+   - `make_subsets` e `sanity`;
+   - `probes tune/evaluate/diagnose/project`, `analyze` e `plots`;
+   - `extras evaluate/report` (sizes, epochs, patch, mae) e `compare`;
+   - `latex_tables` e `latex_numbers`.
+
+   O resultado foi comparado com os 381 arquivos versionados (`results/<ds>/**`,
+   `report/tables/*.tex` e `report/numbers/*.tex`, sem os de tempo).
+   - **352 ficaram idênticos.** Entre eles estão os subconjuntos rotulados, os
+     hiperparâmetros das sondas, os t-SNE e quase todas as figuras e tabelas.
+   - **29 têm diferenças mínimas**, todas vindas de 5 células:
+     - 4 células do SVM linear com 1 % dos rótulos, em cada uma **uma** imagem de teste
+       mudou de classe: STL-10 B-S-s1-data50, C-S-s0 e C-S-s1-ep50 (±1/8000), e EuroSAT
+       A-M-s2 (±1/5400).
+     - O k-means do EuroSAT C-S-s1-ep50 (ΔNMI = 2,4·10⁻⁴).
+
+   Nas médias, a diferença é de no máximo 5·10⁻⁵, e nas figuras menos de 0,15 % dos pixels
+   mudou. Nenhum gap passou de conclusivo para inconclusivo ou ao contrário. A única macro
+   do relatório afetada foi a do SVM linear de A-M a 1 % no EuroSAT, que passou de 0,452
+   para 0,451.
+4. **Perfil dos modelos.** Parâmetros, FLOPs e dimensão das features ficaram idênticos. As
+   latências variaram até ~80 % (a de batch 1 na GPU é a mais instável), como as
+   GPU-horas e o throughput.
+
+**Origem das diferenças.**
+- O `LinearSVC` (`src/mo433/probes.py`, `linear_svc`) não fixa `random_state`.
+- Com 1 % dos rótulos há menos exemplos do que dimensões, então o `dual="auto"` escolhe o
+  solver dual do liblinear, que embaralha as amostras com uma semente sorteada a cada
+  execução. Repetir o mesmo ajuste 6 vezes deu 0,682 e 0,682125. Com `random_state=0`, o
+  resultado é sempre o mesmo.
+- Nas frações maiores, o solver é o primal, que é determinístico.
+- A diferença do k-means (`random_state=0`) vem da ordem das somas em ponto flutuante
+  entre threads.
+
+**O que esperar ao reproduzir.**
+- No mesmo hardware e com as mesmas versões, os números batem até a 3ª/4ª casa decimal,
+  com as exceções acima.
+- Em outra GPU ou com outras versões de torch/cuDNN/scikit-learn, o treino não é idêntico
+  bit a bit (o cuDNN escolhe kernels diferentes). Os resultados devem cair dentro da
+  dispersão entre sementes que as tabelas reportam, e as conclusões, que só usam gaps
+  maiores que essa dispersão, devem se manter.
+- Medidas de tempo (GPU-h, latência, throughput) dependem da máquina e da carga.
 
 ## Experimentos extras (Seção 9 da especificação) e material do relatório
 
@@ -169,11 +280,11 @@ resultado determinístico cada) ficam com `conclusive` vazio: não há com o que
 | L, professor MAE | — | 0,763 | — | 0,955 |
 | `D` (DINO) / `D-mae` | 0,987 / 0,957 | | 0,972 / 0,971 | |
 
-O esqueleto do relatório está em `report/main.tex` (carta, 11 pt, capa e seções exigidas,
-figuras e tabelas já incluídas, **sem texto**) e as referências em `report/references.bib`
-(confira cada entrada). Não há LaTeX instalado nesta máquina. Para o Overleaf,
-`bash report/make_overleaf.sh` gera `report/overleaf.zip` (esqueleto, `.bib`, tabelas e todas
-as figuras, com os caminhos já ajustados) para "New Project → Upload Project".
+O relatório fica em `report/main.tex` (carta, 11 pt), com as referências em
+`report/references.bib`, as tabelas geradas em `report/tables/` e os números em
+`report/numbers/`. Para o Overleaf, `bash report/make_overleaf.sh` gera `report/overleaf.zip`
+(`.tex`, `.bib`, tabelas, números e todas as figuras, com os caminhos já ajustados) para
+"New Project → Upload Project".
 
 ## Como a comparação é mantida justa
 
@@ -231,23 +342,20 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 * Estimativa para os 20 treinos com 20 000 imagens e 100 épocas: 4,7 h. Cabe no orçamento
   ("poucos GPU-dias"), então `dataset.n_unlabeled` e `train.epochs` ficaram nos padrões.
 
-## O que falta fazer (pelo aluno)
+## Custo de pré-treino do professor
 
-1. Conferir os resultados em `results/stl10/` e `results/eurosat/` (veja "Hardware e
-   orçamento usados") e os extras em `results/<ds>/extras/` e `results/<ds>/report/`.
-2. Citar no relatório o custo de pré-treino do professor (`teacher.pretrain_gpu_hours`).
-   Fontes: o checkpoint liberado foi treinado por **800 épocas** em 2 nós × 8 GPUs, com
-   2×224² + 10×96² recortes (`args.txt` oficial e Seção 4.2 de Caron et al., 2021). A
-   Tabela 8 do artigo dá 72,6 h de relógio para 300 épocas nessa configuração (0,242 h/época),
-   ou seja, 800 × 0,242 × 16 ≈ **3 098 GPU-horas** (valor usado). O README oficial dá 2,6 dias
-   para 300 épocas em 16 GPUs, ou seja, ≈ 2 662 GPU-horas. Intervalo: 2 662–3 098. O artigo
-   não informa o modelo da GPU de treino. Em qualquer ponto do intervalo, o pré-treino é
-   ~10⁴ vezes o custo de um treino de C (0,37–0,46 GPU-h), então a conclusão
-   "com o pré-treino" não depende da escolha.
-3. Escrever o relatório (carta, 11 pt, capa com disciplina, nome, RA e data; ver regras
-   do curso). **Pelas regras da disciplina, IA generativa não pode ser usada para redigir
-   o relatório, exceto para revisar o texto.** O uso de IA no código deve ser declarado
-   no relatório; veja `AI_USAGE.md`.
+`teacher.pretrain_gpu_hours` em `configs/stl10.yaml` é uma estimativa. Fontes: o checkpoint
+liberado foi treinado por **800 épocas** em 2 nós × 8 GPUs, com 2×224² + 10×96² recortes (`args.txt` oficial e Seção 4.2 de Caron et al., 2021). A
+Tabela 8 do artigo dá 72,6 h de relógio para 300 épocas nessa configuração (0,242 h/época),
+ou seja, 800 × 0,242 × 16 ≈ **3 098 GPU-horas** (valor usado). O README oficial dá 2,6 dias
+para 300 épocas em 16 GPUs, ou seja, ≈ 2 662 GPU-horas. Intervalo: 2 662–3 098. O artigo
+não informa o modelo da GPU de treino. Em qualquer ponto do intervalo, o pré-treino é
+~10⁴ vezes o custo de um treino de C (0,37–0,46 GPU-h), então a conclusão
+"com o pré-treino" não depende da escolha.
+
+## Uso de IA generativa
+
+O uso de IA generativa no projeto está declarado em `AI_USAGE.md`.
 
 ## Estrutura
 
@@ -255,9 +363,11 @@ redução igual em B e C. Se o data loader for o gargalo (comum com 2 CPUs no Co
 configs/      stl10.yaml (principal), eurosat.yaml (2º dataset), smoke.yaml (teste CPU)
 src/mo433/    data, models, train, extract, probes, sanity, throughput,
               profile_models, analyze, plots, registry, config, utils,
-              extras (experimentos extras), compare (CKA, por classe), latex_tables
-run_all.sh    reprodução completa
+              sweep, make_subsets, extras (experimentos extras),
+              compare (CKA, por classe), latex_tables, latex_numbers
+run_all.sh    comparação principal + ablação (todas as tabelas e figuras principais)
 run_extras.sh experimentos extras e material do relatório
-report/       esqueleto LaTeX do relatório (sem texto) e references.bib
+results/      tabelas, CSVs, figuras e logs de cada dataset (versionados)
+report/       relatório LaTeX, references.bib, tables/, numbers/, notas/ e make_overleaf.sh
 AI_USAGE.md   declaração de uso de IA generativa (para citar no relatório)
 ```
